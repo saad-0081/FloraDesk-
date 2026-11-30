@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FloraDesk - Gestion intelligente de pépinière">
+  <title>FloraDesk | Nursery Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header>
+    <a href="#dashboard" aria-label="FloraDesk accueil">
+      <span> FloraDesk</span>
+    </a>
+    <nav aria-label="Navigation principale">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#meteo">Météo</a>
+      <a href="#inventaire">Inventaire</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <h1 id="dashboard-title">Tableau de bord</h1>
+      <article>
+        <h2>Nombre de plantes</h2>
+        <p id="total-plants">0</p>
+      </article>
+      <article>
+        <h2>Quantité totale</h2>
+        <p id="total-quantity">0</p>
+      </article>
+      <article>
+        <h2>Valeur du stock</h2>
+        <p id="stock-value">0 DH</p>
+      </article>
+      <article>
+        <h2>Stock critique</h2>
+        <p id="critical-stock">0</p>
+      </article>
+    </section>
+    <section id="meteo" aria-labelledby="weather-title">
+      <h2 id="weather-title">Météo</h2>
+      <form id="weather-form">
+        <label for="city">Rechercher une ville</label>
+        <input id="city" type="search" placeholder="Ex: Casablanca">
+        <button type="submit">Rechercher</button>
+      </form>
+      <article id="weather-result">
+        <h3>Informations météorologiques</h3>
+      </article>
+    </section>
+    <section id="inventaire" aria-labelledby="inventory-title">
+      <h2 id="inventory-title">Inventaire des plantes</h2>
+      <div>
+        <label for="plant-search">Rechercher une plante</label>
+        <input id="plant-search" type="search">
+      </div>
+      <div>
+        <label for="category-filter">Catégorie</label>
+        <select id="category-filter">
+          <option value="">Toutes les catégories</option>
+        </select>
+      </div>
+      <button id="add-plant" type="button">
+        Ajouter une plante
+      </button>
+      <div id="plants-list">
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2026 FloraDesk - Tous droits réservés.</p>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
