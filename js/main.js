@@ -31,6 +31,24 @@ function showErrors(errors) {
     });
 }
 
+function updateKPIs() {
+    document.querySelector('#total-plants').textContent = store.plants.length;
+
+    document.querySelector('#total-quantity').textContent =
+        store.plants.reduce((total, plant) => total + Number(plant.quantity), 0);
+
+    document.querySelector('#stock-value').textContent =
+        store.plants.reduce((total, plant) => total + Number(plant.price) * Number(plant.quantity), 0) + ' DH';
+
+    document.querySelector('#critical-stock').textContent =
+        store.plants.filter(plant => Number(plant.quantity) <= 5).length;
+}
+
+function refreshPlants() {
+    displayPlants(store.plants);
+    updateKPIs();
+}
+
 function resetForm() {
     form.reset();
     form.classList.add('hidden');
@@ -41,10 +59,7 @@ function resetForm() {
 
 Object.keys(fields).forEach(field => {
     fields[field].addEventListener('input', () => {
-        errorElements[field].textContent = validateField(
-            field,
-            fields[field].value
-        );
+        errorElements[field].textContent = validateField(field, fields[field].value);
     });
 });
 
@@ -56,26 +71,38 @@ addButton.addEventListener('click', () => {
 cancelButton.addEventListener('click', resetForm);
 
 plantsList.addEventListener('click', event => {
-    const button = event.target.closest('[data-id]');
+    const editButton = event.target.closest('[data-id]');
+    const deleteButton = event.target.closest('[data-delete-id]');
 
-    if (!button) return;
+    if (editButton) {
+        const plant = store.plants.find(item => item.id === editButton.dataset.id);
 
-    const plant = store.plants.find(item => item.id === button.dataset.id);
+        if (!plant) return;
 
-    if (!plant) return;
+        editingId = plant.id;
+        fields.name.value = plant.name;
+        fields.price.value = plant.price;
+        fields.quantity.value = plant.quantity;
+        fields.image.value = plant.image || '';
 
-    editingId = plant.id;
+        showErrors({ name: '', price: '', quantity: '', image: '' });
 
-    fields.name.value = plant.name;
-    fields.price.value = plant.price;
-    fields.quantity.value = plant.quantity;
-    fields.image.value = plant.image || '';
+        submitButton.textContent = 'Enregistrer les modifications';
+        form.classList.remove('hidden');
+        form.scrollIntoView({ behavior: 'smooth' });
+    }
 
-    showErrors({ name: '', price: '', quantity: '', image: '' });
+    if (deleteButton) {
+        const confirmed = confirm('Voulez-vous vraiment supprimer cette plante ?');
 
-    submitButton.textContent = 'Enregistrer les modifications';
-    form.classList.remove('hidden');
-    form.scrollIntoView({ behavior: 'smooth' });
+        if (!confirmed) return;
+
+        store.plants = store.plants.filter(
+            plant => plant.id !== deleteButton.dataset.deleteId
+        );
+
+        refreshPlants();
+    }
 });
 
 form.addEventListener('submit', event => {
@@ -106,26 +133,24 @@ form.addEventListener('submit', event => {
             };
         }
     } else {
-        const newPlant = {
+        store.plants.unshift({
             id: crypto.randomUUID(),
             name: plantData.name,
             category: 'Nouvelle plante',
             quantity: Number(plantData.quantity),
             price: Number(plantData.price),
             image: plantData.image
-        };
-
-        store.plants.unshift(newPlant);
+        });
     }
 
-    displayPlants(store.plants);
+    refreshPlants();
     resetForm();
 });
 
 async function init() {
     try {
         store.plants = await getPlants();
-        displayPlants(store.plants);
+        refreshPlants();
     } catch (error) {
         plantsList.textContent = 'Erreur lors du chargement des plantes.';
     }

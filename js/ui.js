@@ -34,8 +34,12 @@ export function displayPlants(plants) {
         editButton.textContent = 'Modifier';
         editButton.className = 'mt-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg';
         editButton.dataset.id = plant.id;
+        const deleteButton = document.createElement('button');
+        deleteButton.textContent = 'Supprimer';
+        deleteButton.className = 'mt-3 ml-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg';
+        deleteButton.dataset.deleteId = plant.id;
 
-        card.append(name, category, quantity, price, editButton);
+        card.append(name, category, quantity, price, editButton, deleteButton);
         container.append(card);
     });
 }
