@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,25 +8,15 @@
   <title>FloraDesk | Nursery Manager</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body class="min-h-screen bg-[#f6f8f5] text-gray-800">
-
   <div class="min-h-screen flex">
     <aside class="w-64 bg-[#173f35] text-white min-h-screen p-6 flex flex-col">
-      <a href="#dashboard" class="text-2xl font-bold tracking-wide mb-12">
-        <span class="text-[#a8d5b5]"></span> FloraDesk
-      </a>
+      <a href="#dashboard" class="text-2xl font-bold tracking-wide mb-12">FloraDesk</a>
       <p class="text-xs uppercase tracking-widest text-green-200 mb-4">Menu principal</p>
       <nav class="space-y-2" aria-label="Navigation principale">
-        <a href="#dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#2b5b4c] text-white">
-          <span></span> Dashboard
-        </a>
-        <a href="#meteo" class="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-[#2b5b4c] transition">
-          <span></span> Météo
-        </a>
-        <a href="#inventaire" class="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-[#2b5b4c] transition">
-          <span></span> Inventaire
-        </a>
+        <a href="#dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#2b5b4c] text-white">Dashboard</a>
+        <a href="#meteo" class="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-[#2b5b4c] transition">Météo</a>
+        <a href="#inventaire" class="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-[#2b5b4c] transition">Inventaire</a>
       </nav>
       <div class="mt-auto bg-[#245044] rounded-2xl p-4">
         <p class="font-semibold text-sm">FloraDesk</p>
@@ -42,16 +31,14 @@
         </div>
         <div class="flex items-center gap-4">
           <span class="text-sm text-gray-500">Espace administrateur</span>
-          <div class="w-10 h-10 rounded-full bg-[#dcebe0] text-green-900 flex items-center justify-center font-bold">
-            A
-          </div>
+          <div class="w-10 h-10 rounded-full bg-[#dcebe0] text-green-900 flex items-center justify-center font-bold">A</div>
         </div>
       </header>
       <main class="p-8 space-y-8">
         <section id="dashboard" aria-labelledby="dashboard-title">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
             <div>
-              <h2 id="dashboard-title" class="text-2xl font-bold">Bonjour 👋</h2>
+              <h2 id="dashboard-title" class="text-2xl font-bold">Bonjour</h2>
               <p class="text-gray-500 text-sm mt-1">Voici un aperçu de votre pépinière.</p>
             </div>
             <span class="text-sm text-green-800 bg-green-100 px-4 py-2 rounded-full">● Vue générale</span>
@@ -79,25 +66,19 @@
             </article>
           </div>
         </section>
-        <section id="meteo" aria-labelledby="weather-title"
-          class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        <section id="meteo" aria-labelledby="weather-title" class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
             <div>
               <h2 id="weather-title" class="text-xl font-bold">Météo</h2>
               <p class="text-sm text-gray-500 mt-1">Consultez les conditions météorologiques.</p>
             </div>
-            <span class="text-2xl"></span>
           </div>
           <form id="weather-form" class="flex flex-col sm:flex-row gap-3">
             <div class="flex-1">
               <label for="city" class="block text-sm font-medium mb-2">Rechercher une ville</label>
-              <input id="city" type="search" placeholder="Ex: Casablanca"
-                class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+              <input id="city" type="search" placeholder="Ex: Casablanca" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
             </div>
-            <button type="submit"
-              class="bg-[#245044] text-white px-6 py-3 rounded-xl hover:bg-[#173f35] transition self-end">
-              Rechercher
-            </button>
+            <button type="submit" class="bg-[#245044] text-white px-6 py-3 rounded-xl hover:bg-[#173f35] transition self-end">Rechercher</button>
           </form>
           <article id="weather-result" class="mt-5 bg-[#f1f7f1] rounded-xl p-5">
             <h3 class="font-semibold text-[#245044]">Informations météorologiques</h3>
@@ -109,28 +90,51 @@
               <h2 id="inventory-title" class="text-xl font-bold">Inventaire des plantes</h2>
               <p class="text-sm text-gray-500 mt-1">Gérez vos références et vos quantités.</p>
             </div>
-            <button id="add-plant" type="button"
-              class="bg-[#245044] text-white px-5 py-3 rounded-xl hover:bg-[#173f35] transition">
-              + Ajouter une plante
-            </button>
+            <button id="add-plant" type="button" class="bg-[#245044] text-white px-5 py-3 rounded-xl hover:bg-[#173f35] transition">+ Ajouter une plante</button>
           </div>
+          <form id="plant-form" novalidate class="hidden bg-white p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
+            <h3 class="text-lg font-bold mb-5">Ajouter une nouvelle plante</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="plant-name" class="block text-sm font-medium mb-2">Nom *</label>
+                <input id="plant-name" name="name" type="text" placeholder="Nom de la plante" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                <p id="name-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+              </div>
+              <div>
+                <label for="plant-price" class="block text-sm font-medium mb-2">Prix (DH) *</label>
+                <input id="plant-price" name="price" type="number" step="any" placeholder="Ex: 25" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                <p id="price-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+              </div>
+              <div>
+                <label for="plant-quantity" class="block text-sm font-medium mb-2">Quantité *</label>
+                <input id="plant-quantity" name="quantity" type="number" step="1" placeholder="Ex: 10" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                <p id="quantity-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+              </div>
+              <div>
+                <label for="plant-image" class="block text-sm font-medium mb-2">URL de l'image (optionnelle)</label>
+                <input id="plant-image" name="image" type="url" placeholder="https://example.com/image.jpg" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                <p id="image-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+              </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+              <button id="cancel-plant" type="button" class="px-5 py-3 rounded-xl border border-gray-200 hover:bg-gray-50">Annuler</button>
+              <button type="submit" class="bg-[#245044] text-white px-5 py-3 rounded-xl hover:bg-[#173f35]">Ajouter</button>
+            </div>
+          </form>
           <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
                 <label for="plant-search" class="block text-sm font-medium mb-2">Rechercher</label>
-                <input id="plant-search" type="search" placeholder="Nom de la plante..."
-                  class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                <input id="plant-search" type="search" placeholder="Nom de la plante..." class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
               </div>
               <div>
                 <label for="category-filter" class="block text-sm font-medium mb-2">Catégorie</label>
-                <select id="category-filter"
-                  class="w-full border border-gray-200 rounded-xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-green-700">
+                <select id="category-filter" class="w-full border border-gray-200 rounded-xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-green-700">
                   <option value="">Toutes les catégories</option>
                 </select>
               </div>
             </div>
-            <div id="plants-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            </div>
+            <div id="plants-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
           </div>
         </section>
       </main>
