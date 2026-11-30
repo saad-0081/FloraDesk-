@@ -8,72 +8,96 @@
   <title>FloraDesk | Nursery Manager</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="min-h-screen bg-[#f5f7f2] text-gray-800">
 
-  <header>
-    <a href="#dashboard" aria-label="FloraDesk accueil">
-      <span> FloraDesk</span>
-    </a>
-    <nav aria-label="Navigation principale">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#meteo">Météo</a>
-      <a href="#inventaire">Inventaire</a>
-    </nav>
+  <header class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <a href="#dashboard" class="text-2xl font-bold text-green-800">
+        FloraDesk
+      </a>
+      <nav aria-label="Navigation principale" class="flex gap-6 text-sm font-medium">
+        <a href="#dashboard" class="text-green-700 hover:text-green-900">Dashboard</a>
+        <a href="#meteo" class="text-gray-600 hover:text-green-700">Météo</a>
+        <a href="#inventaire" class="text-gray-600 hover:text-green-700">Inventaire</a>
+      </nav>
+    </div>
   </header>
-
-  <main>
+  <main class="max-w-7xl mx-auto px-6 py-10 space-y-10">
     <section id="dashboard" aria-labelledby="dashboard-title">
-      <h1 id="dashboard-title">Tableau de bord</h1>
-      <article>
-        <h2>Nombre de plantes</h2>
-        <p id="total-plants">0</p>
-      </article>
-      <article>
-        <h2>Quantité totale</h2>
-        <p id="total-quantity">0</p>
-      </article>
-      <article>
-        <h2>Valeur du stock</h2>
-        <p id="stock-value">0 DH</p>
-      </article>
-      <article>
-        <h2>Stock critique</h2>
-        <p id="critical-stock">0</p>
-      </article>
+      <h1 id="dashboard-title" class="text-3xl font-bold text-gray-900 mb-2">
+        Tableau de bord
+      </h1>
+      <p class="text-gray-500 mb-6">Vue générale de votre pépinière</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <article class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <h2 class="text-sm text-gray-500">Nombre de plantes</h2>
+          <p id="total-plants" class="text-3xl font-bold text-green-800 mt-3">0</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <h2 class="text-sm text-gray-500">Quantité totale</h2>
+          <p id="total-quantity" class="text-3xl font-bold text-green-800 mt-3">0</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <h2 class="text-sm text-gray-500">Valeur du stock</h2>
+          <p id="stock-value" class="text-3xl font-bold text-green-800 mt-3">0 DH</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <h2 class="text-sm text-gray-500">Stock critique</h2>
+          <p id="critical-stock" class="text-3xl font-bold text-red-600 mt-3">0</p>
+        </article>
+      </div>
     </section>
-    <section id="meteo" aria-labelledby="weather-title">
-      <h2 id="weather-title">Météo</h2>
-      <form id="weather-form">
-        <label for="city">Rechercher une ville</label>
-        <input id="city" type="search" placeholder="Ex: Casablanca">
-        <button type="submit">Rechercher</button>
+    <section id="meteo" aria-labelledby="weather-title"
+      class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <h2 id="weather-title" class="text-2xl font-bold mb-5">Météo</h2>
+      <form id="weather-form" class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1">
+          <label for="city" class="block text-sm font-medium mb-2">Rechercher une ville</label>
+          <input id="city" type="search" placeholder="Ex: Casablanca"
+            class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-green-600">
+        </div>
+        <button type="submit"
+          class="self-end bg-green-800 text-white px-6 py-3 rounded-xl hover:bg-green-900 transition">
+          Rechercher
+        </button>
       </form>
-      <article id="weather-result">
-        <h3>Informations météorologiques</h3>
+      <article id="weather-result" class="mt-6 rounded-xl bg-green-50 p-5">
+        <h3 class="font-semibold text-green-900">Informations météorologiques</h3>
       </article>
     </section>
     <section id="inventaire" aria-labelledby="inventory-title">
-      <h2 id="inventory-title">Inventaire des plantes</h2>
-      <div>
-        <label for="plant-search">Rechercher une plante</label>
-        <input id="plant-search" type="search">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+        <div>
+          <h2 id="inventory-title" class="text-2xl font-bold">Inventaire des plantes</h2>
+          <p class="text-gray-500 text-sm mt-1">Gérez vos plantes et votre stock</p>
+        </div>
+        <button id="add-plant" type="button"
+          class="bg-green-800 text-white px-5 py-3 rounded-xl hover:bg-green-900 transition">
+          + Ajouter une plante
+        </button>
       </div>
-      <div>
-        <label for="category-filter">Catégorie</label>
-        <select id="category-filter">
-          <option value="">Toutes les catégories</option>
-        </select>
-      </div>
-      <button id="add-plant" type="button">
-        Ajouter une plante
-      </button>
-      <div id="plants-list">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label for="plant-search" class="block text-sm font-medium mb-2">Rechercher une plante</label>
+            <input id="plant-search" type="search" placeholder="Nom de la plante..."
+              class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-green-600">
+          </div>
+          <div>
+            <label for="category-filter" class="block text-sm font-medium mb-2">Catégorie</label>
+            <select id="category-filter"
+              class="w-full rounded-xl border border-gray-300 px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-green-600">
+              <option value="">Toutes les catégories</option>
+            </select>
+          </div>
+        </div>
+        <div id="plants-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        </div>
       </div>
     </section>
-
   </main>
 
-  <footer>
+  <footer class="border-t border-gray-200 bg-white mt-12 py-6 text-center text-sm text-gray-500">
     <p>© 2026 FloraDesk - Tous droits réservés.</p>
   </footer>
 
