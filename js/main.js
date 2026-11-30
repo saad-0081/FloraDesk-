@@ -6,6 +6,10 @@ import { validateField, validatePlant } from './validation.js';
 const form = document.querySelector('#plant-form');
 const addButton = document.querySelector('#add-plant');
 const cancelButton = document.querySelector('#cancel-plant');
+const plantsList = document.querySelector('#plants-list');
+const submitButton = form.querySelector('[type="submit"]');
+
+let editingId = null;
 
 const fields = {
     name: document.querySelector('#plant-name'),
@@ -27,21 +31,51 @@ function showErrors(errors) {
     });
 }
 
+function resetForm() {
+    form.reset();
+    form.classList.add('hidden');
+    showErrors({ name: '', price: '', quantity: '', image: '' });
+    editingId = null;
+    submitButton.textContent = 'Ajouter';
+}
+
 Object.keys(fields).forEach(field => {
     fields[field].addEventListener('input', () => {
-        const error = validateField(field, fields[field].value);
-        errorElements[field].textContent = error;
+        errorElements[field].textContent = validateField(
+            field,
+            fields[field].value
+        );
     });
 });
 
 addButton.addEventListener('click', () => {
-    form.classList.toggle('hidden');
+    resetForm();
+    form.classList.remove('hidden');
 });
 
-cancelButton.addEventListener('click', () => {
-    form.reset();
-    form.classList.add('hidden');
+cancelButton.addEventListener('click', resetForm);
+
+plantsList.addEventListener('click', event => {
+    const button = event.target.closest('[data-id]');
+
+    if (!button) return;
+
+    const plant = store.plants.find(item => item.id === button.dataset.id);
+
+    if (!plant) return;
+
+    editingId = plant.id;
+
+    fields.name.value = plant.name;
+    fields.price.value = plant.price;
+    fields.quantity.value = plant.quantity;
+    fields.image.value = plant.image || '';
+
     showErrors({ name: '', price: '', quantity: '', image: '' });
+
+    submitButton.textContent = 'Enregistrer les modifications';
+    form.classList.remove('hidden');
+    form.scrollIntoView({ behavior: 'smooth' });
 });
 
 form.addEventListener('submit', event => {
@@ -57,25 +91,35 @@ form.addEventListener('submit', event => {
     const errors = validatePlant(plantData);
     showErrors(errors);
 
-    if (Object.values(errors).some(error => error !== '')) {
-        return;
+    if (Object.values(errors).some(error => error !== '')) return;
+
+    if (editingId) {
+        const index = store.plants.findIndex(plant => plant.id === editingId);
+
+        if (index !== -1) {
+            store.plants[index] = {
+                ...store.plants[index],
+                name: plantData.name,
+                price: Number(plantData.price),
+                quantity: Number(plantData.quantity),
+                image: plantData.image
+            };
+        }
+    } else {
+        const newPlant = {
+            id: crypto.randomUUID(),
+            name: plantData.name,
+            category: 'Nouvelle plante',
+            quantity: Number(plantData.quantity),
+            price: Number(plantData.price),
+            image: plantData.image
+        };
+
+        store.plants.unshift(newPlant);
     }
 
-    const newPlant = {
-        id: crypto.randomUUID(),
-        name: plantData.name,
-        category: 'Nouvelle plante',
-        quantity: Number(plantData.quantity),
-        price: Number(plantData.price),
-        image: plantData.image
-    };
-
-    store.plants.unshift(newPlant);
     displayPlants(store.plants);
-
-    form.reset();
-    form.classList.add('hidden');
-    showErrors({ name: '', price: '', quantity: '', image: '' });
+    resetForm();
 });
 
 async function init() {
@@ -83,8 +127,7 @@ async function init() {
         store.plants = await getPlants();
         displayPlants(store.plants);
     } catch (error) {
-        document.querySelector('#plants-list').textContent =
-            'Erreur lors du chargement des plantes.';
+        plantsList.textContent = 'Erreur lors du chargement des plantes.';
     }
 }
 

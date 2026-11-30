@@ -30,7 +30,12 @@ export function displayPlants(plants) {
         price.textContent = `${plant.price} DH`;
         price.className = 'font-bold text-green-700 mt-2';
 
-        card.append(name, category, quantity, price);
+        const editButton = document.createElement('button');
+        editButton.textContent = 'Modifier';
+        editButton.className = 'mt-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg';
+        editButton.dataset.id = plant.id;
+
+        card.append(name, category, quantity, price, editButton);
         container.append(card);
     });
 }
