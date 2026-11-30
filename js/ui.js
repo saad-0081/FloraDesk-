@@ -30,16 +30,26 @@ export function displayPlants(plants) {
         price.textContent = `${plant.price} DH`;
         price.className = 'font-bold text-green-700 mt-2';
 
+        card.append(name, category, quantity, price);
+
+        if (Number(plant.quantity) <= 5) {
+            const badge = document.createElement('span');
+            badge.textContent = 'Stock critique';
+            badge.className = 'inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full';
+            card.append(badge);
+        }
+
         const editButton = document.createElement('button');
         editButton.textContent = 'Modifier';
         editButton.className = 'mt-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg';
         editButton.dataset.id = plant.id;
+
         const deleteButton = document.createElement('button');
         deleteButton.textContent = 'Supprimer';
         deleteButton.className = 'mt-3 ml-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg';
         deleteButton.dataset.deleteId = plant.id;
 
-        card.append(name, category, quantity, price, editButton, deleteButton);
+        card.append(editButton, deleteButton);
         container.append(card);
     });
 }
