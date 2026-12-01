@@ -24,6 +24,8 @@ const champs = {
 
 const erreursHTML = {
     name: document.querySelector('#name-error'),
+    category: document.querySelector('#category-error'),
+    exposure: document.querySelector('#exposure-error'),
     quantity: document.querySelector('#quantity-error'),
     price: document.querySelector('#price-error'),
     image: document.querySelector('#image-error')
@@ -32,7 +34,6 @@ const erreursHTML = {
 let pageActuelle = 1;
 let identifiantModification = null;
 const plantesParPage = 10;
-
 
 function afficherErreurs(erreurs) {
     Object.keys(erreursHTML).forEach(champ => {
@@ -93,10 +94,13 @@ function reinitialiserFormulaire() {
 }
 
 Object.keys(champs).forEach(champ => {
-    champs[champ].addEventListener('input', () => {
-        if (erreursHTML[champ]) {
-            erreursHTML[champ].textContent = validateField(champ, champs[champ].value);
-        }
+    const evenement = champ === 'category' || champ === 'exposure' ?
+        'change' :
+        'input';
+
+    champs[champ].addEventListener(evenement, () => {
+        erreursHTML[champ].textContent =
+            validateField(champ, champs[champ].value);
     });
 });
 
@@ -159,6 +163,7 @@ formulaire.addEventListener('submit', evenement => {
 
     if (identifiantModification) {
         const indice = store.plants.findIndex(p => p.id === identifiantModification);
+        if (indice === -1) return;
         store.plants[indice] = {...store.plants[indice], ...donnees };
     } else {
         store.plants.unshift({ id: crypto.randomUUID(), ...donnees });
