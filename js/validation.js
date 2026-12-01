@@ -1,7 +1,7 @@
 const patterns = {
     name: /^[\p{L}\p{M}\s'-]{4,}$/u,
     price: /^\d+(\.\d+)?$/,
-    quantity: /^\d+$/,
+    quantity: /^[1-9]\d*$/,
     image: /^https?:\/\/[^\s/$.?#].[^\s]*$/i
 };
 

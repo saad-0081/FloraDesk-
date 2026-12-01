@@ -41,7 +41,7 @@ export function displayPlants(plants) {
 
 export function displayPagination(totalPlants, currentPage, onPageChange) {
     const container = document.querySelector('#pagination');
-    const plantsPerPage = 20;
+    const plantsPerPage = 10;
     const totalPages = Math.ceil(totalPlants / plantsPerPage);
 
     container.textContent = '';

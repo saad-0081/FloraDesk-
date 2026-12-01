@@ -1,183 +1,178 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FloraDesk - Gestion de pépinière">
-    <title>FloraDesk | Gestion de pépinière</title>
-<link rel="stylesheet" href="/css/style.css">
+    <meta name="description" content="FloraDesk - Gestion intelligente de pépinière">
+    <title>FloraDesk | Nursery Manager</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="bg-gray-50 text-gray-800">
-    <header class="bg-white p-4 shadow-sm">
-        <div class="max-w-7xl mx-auto flex flex-col gap-4 md:flex-row md:justify-between md:items-center">
+<body class="bg-green-50 text-gray-800">
+    <header class="bg-white border-b border-green-100">
+        <div class="max-w-7xl mx-auto p-4 flex flex-col md:flex-row justify-between items-center gap-4">
             <h1 class="text-2xl font-bold text-green-800">FloraDesk</h1>
-            <nav aria-label="Navigation principale" class="flex flex-wrap gap-4">
-                <a href="#dashboard" class="rounded focus:outline-none focus:ring-2 focus:ring-green-600">Dashboard</a>
-                <a href="#meteo" class="rounded focus:outline-none focus:ring-2 focus:ring-green-600">Météo</a>
-                <a href="#inventaire" class="rounded focus:outline-none focus:ring-2 focus:ring-green-600">Inventaire</a>
+            <nav aria-label="Navigation principale" class="flex gap-5 text-sm font-medium">
+                <a href="#dashboard" class="hover:text-green-700">Dashboard</a>
+                <a href="#meteo" class="hover:text-green-700">Météo</a>
+                <a href="#inventaire" class="hover:text-green-700">Inventaire</a>
             </nav>
-            <button id="add-plant" type="button"
-                class="bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2">
-                Ajouter une plante
+            <button id="add-plant" class="bg-green-700 text-white px-5 py-2 rounded-lg hover:bg-green-800 focus:ring-2 focus:ring-green-500">
+                + Ajouter une plante
             </button>
         </div>
     </header>
     <main id="main-content" class="max-w-7xl mx-auto p-4 sm:p-6">
-        <section id="dashboard" class="mb-10" aria-labelledby="dashboard-title">
-            <h2 id="dashboard-title" class="text-2xl font-bold mb-5">Tableau de bord</h2>
+        <section id="dashboard" class="mb-10">
+            <h2 class="text-2xl font-bold mb-5">Tableau de bord</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <article class="bg-white p-5 rounded-xl shadow-sm">
-                    <h3>Total des plantes</h3>
-                    <p id="total-plants" class="text-2xl font-bold text-green-700">0</p>
+                    <p class="text-gray-500">Total des plantes</p>
+                    <p id="total-plants" class="text-3xl font-bold text-green-700">0</p>
                 </article>
                 <article class="bg-white p-5 rounded-xl shadow-sm">
-                    <h3>Quantité totale</h3>
-                    <p id="total-quantity" class="text-2xl font-bold">0</p>
+                    <p class="text-gray-500">Quantité totale</p>
+                    <p id="total-quantity" class="text-3xl font-bold text-green-700">0</p>
                 </article>
                 <article class="bg-white p-5 rounded-xl shadow-sm">
-                    <h3>Valeur du stock</h3>
-                    <p id="stock-value" class="text-2xl font-bold">0 DH</p>
+                    <p class="text-gray-500">Valeur du stock</p>
+                    <p id="stock-value" class="text-3xl font-bold text-green-700">0 DH</p>
                 </article>
                 <article class="bg-white p-5 rounded-xl shadow-sm">
-                    <h3>Stock critique</h3>
-                    <p id="critical-stock" class="text-2xl font-bold text-red-600">0</p>
+                    <p class="text-gray-500">Stock critique</p>
+                    <p id="critical-stock" class="text-3xl font-bold text-red-600">0</p>
                 </article>
             </div>
         </section>
-        <section id="meteo" class="mb-10" aria-labelledby="meteo-title">
-            <h2 id="meteo-title" class="text-2xl font-bold mb-5">Météo</h2>
-            <form id="weather-form" class="flex flex-col sm:flex-row gap-3">
-                <label for="city" class="sr-only">Nom de la ville</label>
-                <input id="city" type="text" placeholder="Entrez une ville"
-                    class="border p-3 rounded-lg flex-1 min-w-0">
-                <button type="submit"
-                    class="bg-green-700 text-white px-5 py-3 rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    Rechercher
-                </button>
-            </form>
-            <p id="weather-loader" class="hidden mt-3" role="status">Chargement...</p>
-            <p id="weather-error" class="text-red-600 mt-3" role="alert"></p>
-            <div id="weather-result" class="mt-4"></div>
+        <section id="meteo" class="mb-10">
+            <h2 class="text-2xl font-bold mb-5">Météo</h2>
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+                <form id="weather-form" class="flex flex-col sm:flex-row gap-3">
+                    <label for="city" class="sr-only">Nom de la ville</label>
+                    <input id="city" type="text" placeholder="Entrez une ville"
+                        class="border border-gray-300 rounded-lg p-3 flex-1 focus:ring-2 focus:ring-green-500">
+                    <button type="submit" class="bg-green-700 text-white px-5 py-3 rounded-lg hover:bg-green-800">
+                        Rechercher
+                    </button>
+                </form>
+                <div id="weather-result" class="mt-4" aria-live="polite"></div>
+                <p id="weather-error" role="alert" class="text-red-600 mt-2"></p>
+            </div>
         </section>
-        <section id="inventaire" aria-labelledby="inventaire-title">
-            <h2 id="inventaire-title" class="text-2xl font-bold mb-5">Inventaire des plantes</h2>
-            <div class="flex flex-col sm:flex-row flex-wrap gap-3 mb-5">
+        <section id="inventaire">
+            <h2 class="text-2xl font-bold mb-5">Inventaire des plantes</h2>
+            <form id="plant-form" novalidate class="hidden bg-white p-6 rounded-xl border border-green-100 shadow-sm mb-6">
+                <h3 class="text-xl font-semibold mb-5">Informations de la plante</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="plant-name" class="block mb-2 font-medium">Nom</label>
+                        <input id="plant-name" type="text" required minlength="4"
+                            class="w-full border border-gray-300 p-3 rounded-lg">
+                        <p id="name-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="plant-category" class="block mb-2 font-medium">Catégorie</label>
+                        <select id="plant-category" required class="w-full border border-gray-300 p-3 rounded-lg">
+                            <option value="">Choisir une catégorie</option>
+                            <option value="Aromatique">Aromatique</option>
+                            <option value="Fleur">Fleur</option>
+                            <option value="Arbre">Arbre</option>
+                        </select>
+                        <p id="category-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="plant-exposure" class="block mb-2 font-medium">Exposition</label>
+                        <select id="plant-exposure" required class="w-full border border-gray-300 p-3 rounded-lg">
+                            <option value="">Choisir une exposition</option>
+                            <option value="Soleil">Soleil</option>
+                            <option value="Mi-ombre">Mi-ombre</option>
+                            <option value="Ombre">Ombre</option>
+                        </select>
+                        <p id="exposure-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="plant-quantity" class="block mb-2 font-medium">Quantité</label>
+                        <input id="plant-quantity" type="number" min="0" step="1" required
+                            class="w-full border border-gray-300 p-3 rounded-lg">
+                        <p id="quantity-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="plant-price" class="block mb-2 font-medium">Prix (DH)</label>
+                        <input id="plant-price" type="number" min="0.01" step="0.01" required
+                            class="w-full border border-gray-300 p-3 rounded-lg">
+                        <p id="price-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                    <div>
+                        <label for="plant-image" class="block mb-2 font-medium">Image (URL facultative)</label>
+                        <input id="plant-image" type="url" placeholder="https://example.com/image.jpg"
+                            class="w-full border border-gray-300 p-3 rounded-lg">
+                        <p id="image-error" class="text-red-600 text-sm mt-1" aria-live="polite"></p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <button type="submit" class="bg-green-700 text-white px-6 py-3 rounded-lg hover:bg-green-800">
+                        Ajouter
+                    </button>
+                    <button type="button" id="cancel-plant" class="bg-gray-200 px-6 py-3 rounded-lg hover:bg-gray-300">
+                        Annuler
+                    </button>
+                </div>
+            </form>
+            <div class="flex flex-col sm:flex-row gap-3 mb-6">
                 <label for="plant-search" class="sr-only">Rechercher une plante</label>
-                <input id="plant-search" type="search" placeholder="Rechercher une plante"
-                    class="border p-3 rounded-lg flex-1 min-w-0">
+                <input id="plant-search" type="search" placeholder="Rechercher une plante..."
+                    class="border border-gray-300 p-3 rounded-lg flex-1">
                 <label for="category-filter" class="sr-only">Filtrer par catégorie</label>
-                <select id="category-filter" class="border p-3 rounded-lg">
+                <select id="category-filter" class="border border-gray-300 p-3 rounded-lg">
                     <option value="">Toutes les catégories</option>
                     <option value="Aromatique">Aromatique</option>
                     <option value="Fleur">Fleur</option>
                     <option value="Arbre">Arbre</option>
                 </select>
                 <label for="plant-sort" class="sr-only">Trier les plantes</label>
-                <select id="plant-sort" class="border p-3 rounded-lg">
+                <select id="plant-sort" class="border border-gray-300 p-3 rounded-lg">
                     <option value="">Trier par</option>
                     <option value="name">Nom</option>
-                    <option value="price">Prix</option>
                     <option value="quantity">Quantité</option>
+                    <option value="price">Prix</option>
                 </select>
             </div>
-            <form id="plant-form" novalidate
-                class="hidden bg-white p-4 sm:p-6 rounded-xl shadow-sm mb-6">
-                <h3 class="text-xl font-bold mb-4">Ajouter / Modifier une plante</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="plant-name">Nom</label>
-                        <input id="plant-name" type="text" required
-                            class="border p-3 rounded-lg w-full">
-                        <p id="name-error" class="text-red-600 text-sm" aria-live="polite"></p>
-                    </div>
-                    <div>
-                        <label for="plant-category">Catégorie</label>
-                        <select id="plant-category" required class="border p-3 rounded-lg w-full">
-                            <option value="">Choisir une catégorie</option>
-                            <option value="Aromatique">Aromatique</option>
-                            <option value="Fleur">Fleur</option>
-                            <option value="Arbre">Arbre</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="plant-exposure">Exposition</label>
-                        <select id="plant-exposure" required class="border p-3 rounded-lg w-full">
-                            <option value="">Choisir une exposition</option>
-                            <option value="Soleil">Soleil</option>
-                            <option value="Mi-ombre">Mi-ombre</option>
-                            <option value="Ombre">Ombre</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="plant-quantity">Quantité</label>
-                        <input id="plant-quantity" type="number" min="0" required
-                            class="border p-3 rounded-lg w-full">
-                        <p id="quantity-error" class="text-red-600 text-sm" aria-live="polite"></p>
-                    </div>
-                    <div>
-                        <label for="plant-price">Prix (DH)</label>
-                        <input id="plant-price" type="number" min="0.01" step="0.01" required
-                            class="border p-3 rounded-lg w-full">
-                        <p id="price-error" class="text-red-600 text-sm" aria-live="polite"></p>
-                    </div>
-                    <div>
-                        <label for="plant-image">Image URL</label>
-                        <input id="plant-image" type="url"
-                            class="border p-3 rounded-lg w-full">
-                        <p id="image-error" class="text-red-600 text-sm" aria-live="polite"></p>
-                    </div>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-3 mt-5">
-                    <button type="submit"
-                        class="bg-green-700 text-white px-5 py-2 rounded-lg hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600">
-                        Ajouter
-                    </button>
-                    <button id="cancel-plant" type="button"
-                        class="bg-gray-200 px-5 py-2 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500">
-                        Annuler
-                    </button>
-                </div>
-            </form>
-            <div id="plants-list" aria-live="polite"
-                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            <p id="empty-state" class="hidden text-center p-6" role="status">
+            <div id="plants-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-live="polite"></div>
+            <p id="empty-state" class="hidden text-center text-gray-500 py-8">
                 Aucune plante trouvée.
             </p>
-            <div id="pagination" aria-label="Pagination"
-                class="flex flex-wrap justify-center gap-2 mt-6"></div>
+            <nav id="pagination" aria-label="Pagination" class="flex justify-center gap-2 mt-8"></nav>
         </section>
     </main>
-    <footer class="bg-white text-center p-5 mt-10">
-        <p>FloraDesk - Gestion de pépinière</p>
-    </footer>
     <template id="plant-card-template">
-        <article class="bg-white rounded-xl p-4 shadow-sm">
+        <article class="bg-white rounded-xl shadow-sm border border-green-100 overflow-hidden">
             <div data-field="image-wrap">
-                <img data-field="photo" alt="" loading="lazy"
-                    class="w-full h-40 object-cover rounded-lg">
+                <img data-field="photo" src="" alt="" loading="lazy" class="w-full h-48 object-cover">
             </div>
-            <span data-field="badge"></span>
-            <h3 data-field="name" class="font-bold text-lg mt-3"></h3>
-            <p data-field="scientific"></p>
-            <p data-field="category"></p>
-            <p data-field="quantity"></p>
-            <p data-field="price"></p>
-            <div class="flex flex-wrap gap-2 mt-4">
-                <button data-action="edit" type="button"
-                    aria-label="Modifier cette plante"
-                    class="bg-green-100 text-green-800 px-3 py-2 rounded-lg hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-600">
-                    Modifier
-                </button>
-                <button data-action="delete" type="button"
-                    aria-label="Supprimer cette plante"
-                    class="bg-red-100 text-red-700 px-3 py-2 rounded-lg hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-600">
-                    Supprimer
-                </button>
+            <div class="p-5">
+                <div class="flex justify-between items-start gap-2 mb-3">
+                    <h3 data-field="name" class="font-bold text-lg"></h3>
+                    <span data-field="badge" class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm"></span>
+                </div>
+                <p data-field="scientific" class="text-gray-500 text-sm mb-2"></p>
+                <p data-field="category" class="text-green-700 font-medium mb-2"></p>
+                <p data-field="quantity" class="text-gray-600"></p>
+                <p data-field="price" class="font-bold mt-2"></p>
+                <div class="flex gap-2 mt-4">
+                    <button data-action="edit" class="bg-green-100 text-green-800 px-4 py-2 rounded-lg hover:bg-green-200 focus:ring-2 focus:ring-green-500" aria-label="Modifier cette plante">
+                        Modifier
+                    </button>
+                    <button data-action="delete" class="bg-red-100 text-red-700 px-4 py-2 rounded-lg hover:bg-red-200 focus:ring-2 focus:ring-red-500" aria-label="Supprimer cette plante">
+                        Supprimer
+                    </button>
+                </div>
             </div>
         </article>
     </template>
+    <footer class="text-center text-gray-500 text-sm py-6 mt-10 border-t border-green-100">
+        <p>© 2026 FloraDesk - Gestion de pépinière</p>
+    </footer>
     <script type="module" src="/js/main.js"></script>
 </body>
 </html>
