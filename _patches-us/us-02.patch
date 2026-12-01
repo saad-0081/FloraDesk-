@@ -1,0 +1,274 @@
+diff --git a/index.html b/index.html
+index 773f312..515d2d4 100644
+--- a/index.html
++++ b/index.html
+@@ -98,22 +98,45 @@
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+               <div>
+                 <label for="plant-name" class="block text-sm font-medium mb-2">Nom *</label>
+-                <input id="plant-name" name="name" type="text" placeholder="Nom de la plante" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
++                <input id="plant-name" aria-describedby="name-error" name="name" type="text" required maxlength="50" placeholder="Nom de la plante" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                 <p id="name-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+               </div>
++              <div>
++                <label for="plant-category" class="block text-sm font-medium mb-2">Catégorie *</label>
++                <select id="plant-category" name="category" aria-describedby="category-error" class="w-full border border-gray-200 rounded-xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-green-700">
++                  <option value="">Choisir une catégorie</option>
++                  <option value="Aromatique">Aromatique</option>
++                  <option value="Plante d'intérieur">Plante d'intérieur</option>
++                  <option value="Arbre fruitier">Arbre fruitier</option>
++                  <option value="Succulente">Succulente</option>
++                  <option value="Plante ornementale">Plante ornementale</option>
++                </select>
++                <p id="category-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
++              </div>
++              <div>
++                <label for="plant-exposition" class="block text-sm font-medium mb-2">Exposition *</label>
++                <select id="plant-exposition" name="exposition" aria-describedby="exposition-error" class="w-full border border-gray-200 rounded-xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-green-700">
++                  <option value="">Choisir une exposition</option>
++                  <option value="Plein soleil">Plein soleil</option>
++                  <option value="Mi-ombre">Mi-ombre</option>
++                  <option value="Ombre">Ombre</option>
++                  <option value="Lumière indirecte">Lumière indirecte</option>
++                </select>
++                <p id="exposition-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
++              </div>
+               <div>
+                 <label for="plant-price" class="block text-sm font-medium mb-2">Prix (DH) *</label>
+-                <input id="plant-price" name="price" type="number" step="any" placeholder="Ex: 25" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
++                <input id="plant-price" aria-describedby="price-error" name="price" type="number" step="any" min="0.01" required placeholder="Ex: 25" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                 <p id="price-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+               </div>
+               <div>
+                 <label for="plant-quantity" class="block text-sm font-medium mb-2">Quantité *</label>
+-                <input id="plant-quantity" name="quantity" type="number" step="1" placeholder="Ex: 10" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
++                <input id="plant-quantity" aria-describedby="quantity-error" name="quantity" type="number" step="1" min="0" required placeholder="Ex: 10" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                 <p id="quantity-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+               </div>
+               <div>
+                 <label for="plant-image" class="block text-sm font-medium mb-2">URL de l'image (optionnelle)</label>
+-                <input id="plant-image" name="image" type="url" placeholder="https://example.com/image.jpg" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
++                <input id="plant-image" aria-describedby="image-error" name="image" type="url" placeholder="https://example.com/image.jpg" class="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-green-700">
+                 <p id="image-error" class="text-sm text-red-600 mt-1" aria-live="polite"></p>
+               </div>
+             </div>
+diff --git a/js/api.js b/js/api.js
+index 250489e..ac8b0d5 100644
+--- a/js/api.js
++++ b/js/api.js
+@@ -1,5 +1,5 @@
+ export async function getPlants() {
+-    const response = await fetch('/data/plants.json');
++    const response = await fetch('./data/plants.json');
+ 
+     if (!response.ok) {
+         throw new Error('Impossible de charger les plantes');
+diff --git a/js/main.js b/js/main.js
+index 8b4e53b..228d4a0 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -13,6 +13,8 @@ let editingId = null;
+ 
+ const fields = {
+     name: document.querySelector('#plant-name'),
++    category: document.querySelector('#plant-category'),
++    exposition: document.querySelector('#plant-exposition'),
+     price: document.querySelector('#plant-price'),
+     quantity: document.querySelector('#plant-quantity'),
+     image: document.querySelector('#plant-image')
+@@ -20,15 +22,25 @@ const fields = {
+ 
+ const errorElements = {
+     name: document.querySelector('#name-error'),
++    category: document.querySelector('#category-error'),
++    exposition: document.querySelector('#exposition-error'),
+     price: document.querySelector('#price-error'),
+     quantity: document.querySelector('#quantity-error'),
+     image: document.querySelector('#image-error')
+ };
+ 
++function showError(field, message) {
++    errorElements[field].textContent = message;
++    fields[field].setAttribute('aria-invalid', message ? 'true' : 'false');
++    fields[field].classList.toggle('border-red-500', Boolean(message));
++}
++
+ function showErrors(errors) {
+-    Object.keys(errors).forEach(field => {
+-        errorElements[field].textContent = errors[field];
+-    });
++    Object.keys(errors).forEach(field => showError(field, errors[field]));
++}
++
++function clearErrors() {
++    Object.keys(fields).forEach(field => showError(field, ''));
+ }
+ 
+ function updateKPIs() {
+@@ -52,20 +64,21 @@ function refreshPlants() {
+ function resetForm() {
+     form.reset();
+     form.classList.add('hidden');
+-    showErrors({ name: '', price: '', quantity: '', image: '' });
++    clearErrors();
+     editingId = null;
+     submitButton.textContent = 'Ajouter';
+ }
+ 
+ Object.keys(fields).forEach(field => {
+     fields[field].addEventListener('input', () => {
+-        errorElements[field].textContent = validateField(field, fields[field].value);
++        showError(field, validateField(field, fields[field].value));
+     });
+ });
+ 
+ addButton.addEventListener('click', () => {
+     resetForm();
+     form.classList.remove('hidden');
++    fields.name.focus();
+ });
+ 
+ cancelButton.addEventListener('click', resetForm);
+@@ -85,7 +98,7 @@ plantsList.addEventListener('click', event => {
+         fields.quantity.value = plant.quantity;
+         fields.image.value = plant.image || '';
+ 
+-        showErrors({ name: '', price: '', quantity: '', image: '' });
++        clearErrors();
+ 
+         submitButton.textContent = 'Enregistrer les modifications';
+         form.classList.remove('hidden');
+@@ -110,6 +123,8 @@ form.addEventListener('submit', event => {
+ 
+     const plantData = {
+         name: fields.name.value.trim(),
++        category: fields.category.value,
++        exposition: fields.exposition.value,
+         price: fields.price.value,
+         quantity: fields.quantity.value,
+         image: fields.image.value.trim()
+@@ -118,7 +133,12 @@ form.addEventListener('submit', event => {
+     const errors = validatePlant(plantData);
+     showErrors(errors);
+ 
+-    if (Object.values(errors).some(error => error !== '')) return;
++    const firstInvalid = Object.keys(errors).find(field => errors[field] !== '');
++
++    if (firstInvalid) {
++        fields[firstInvalid].focus();
++        return;
++    }
+ 
+     if (editingId) {
+         const index = store.plants.findIndex(plant => plant.id === editingId);
+@@ -127,6 +147,8 @@ form.addEventListener('submit', event => {
+             store.plants[index] = {
+                 ...store.plants[index],
+                 name: plantData.name,
++                category: plantData.category,
++                exposition: plantData.exposition,
+                 price: Number(plantData.price),
+                 quantity: Number(plantData.quantity),
+                 image: plantData.image
+@@ -136,7 +158,9 @@ form.addEventListener('submit', event => {
+         store.plants.unshift({
+             id: crypto.randomUUID(),
+             name: plantData.name,
+-            category: 'Nouvelle plante',
++            scientificName: '',
++            category: plantData.category,
++            exposition: plantData.exposition,
+             quantity: Number(plantData.quantity),
+             price: Number(plantData.price),
+             image: plantData.image
+diff --git a/js/ui.js b/js/ui.js
+index 959ff4b..b9763ab 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -20,8 +20,8 @@ export function displayPlants(plants) {
+         name.className = 'font-semibold text-lg mt-3';
+ 
+         const category = document.createElement('p');
+-        category.textContent = plant.category || 'Nouvelle plante';
+-        category.className = 'text-sm text-gray-500';
++        category.textContent = [plant.category, plant.exposition].filter(Boolean).join(' · ');
++        category.className = 'text-sm text-gray-600';
+ 
+         const quantity = document.createElement('p');
+         quantity.textContent = `Quantité : ${plant.quantity}`;
+diff --git a/js/validation.js b/js/validation.js
+index 3f0d1ef..b1e2e5d 100644
+--- a/js/validation.js
++++ b/js/validation.js
+@@ -1,40 +1,46 @@
++export const CATEGORIES = ['Aromatique', "Plante d'intérieur", 'Arbre fruitier', 'Succulente', 'Plante ornementale'];
++export const EXPOSITIONS = ['Plein soleil', 'Mi-ombre', 'Ombre', 'Lumière indirecte'];
++
+ const patterns = {
+-    name: /^[\p{L}\p{M}\s'-]{4,}$/u,
+-    price: /^\d+(\.\d+)?$/,
++    // commence par une lettre, puis lettres / chiffres / espaces / ' - (3 à 50 caractères)
++    name: /^\p{L}[\p{L}\p{M}\d\s'-]{2,49}$/u,
++    category: new RegExp(`^(${CATEGORIES.join('|')})$`),
++    exposition: new RegExp(`^(${EXPOSITIONS.join('|')})$`),
++    price: /^\d+(\.\d{1,2})?$/,
+     quantity: /^\d+$/,
+-    image: /^https?:\/\/[^\s/$.?#].[^\s]*$/i
++    image: /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]+$/i
++};
++
++const messages = {
++    name: 'Le nom doit commencer par une lettre et contenir entre 3 et 50 caractères.',
++    category: 'Veuillez choisir une catégorie.',
++    exposition: 'Veuillez choisir une exposition.',
++    price: 'Le prix doit être un nombre (2 décimales max).',
++    pricePositive: 'Le prix doit être supérieur à 0.',
++    quantity: 'La quantité doit être un nombre entier positif ou nul.',
++    image: "L'URL de l'image doit commencer par http:// ou https://."
+ };
+ 
+ export function validateField(field, value) {
+-    const errors = {
+-        name: 'Le nom donner au moins 4 caractères.',
+-        price: 'Le prix doit être supérieur à 0.',
+-        quantity: 'donner nombre posisif.',
+-        image: ' saisir une URL valide.'
+-    };
+-
+-    if (field === 'image' && value.trim() === '') {
++    const cleanValue = String(value ?? '').trim();
++
++    if (field === 'image' && cleanValue === '') {
+         return '';
+     }
+ 
+-    if (!patterns[field].test(value.trim())) {
+-        return errors[field];
++    if (!patterns[field].test(cleanValue)) {
++        return messages[field];
+     }
+ 
+-    if (field === 'price' && Number(value) <= 0) {
+-        return errors.price;
++    if (field === 'price' && Number(cleanValue) <= 0) {
++        return messages.pricePositive;
+     }
+ 
+     return '';
+ }
+ 
+ export function validatePlant(plant) {
+-    const errors = {
+-        name: validateField('name', plant.name),
+-        price: validateField('price', plant.price),
+-        quantity: validateField('quantity', plant.quantity),
+-        image: validateField('image', plant.image)
+-    };
+-
+-    return errors;
+-}
+\ No newline at end of file
++    return Object.fromEntries(
++        Object.keys(patterns).map(field => [field, validateField(field, plant[field])])
++    );
++}
