@@ -7,18 +7,22 @@ const patterns = {
 
 export function validateField(field, value) {
     const errors = {
-        name: 'Le nom donner au moins 4 caractères.',
+        name: 'Le nom doit contenir au moins 4 caractères.',
+        category: 'Veuillez choisir une catégorie.',
+        exposure: 'Veuillez choisir une exposition.',
         price: 'Le prix doit être supérieur à 0.',
-        quantity: 'donner nombre posisif.',
-        image: ' saisir une URL valide.'
+        quantity: 'La quantité doit être un nombre positif.',
+        image: 'Veuillez saisir une URL valide.'
     };
 
-    if (field === 'image' && value.trim() === '') {
-        return '';
+    if (field === 'image' && !value.trim()) return '';
+
+    if (field === 'category' || field === 'exposure') {
+        return value.trim() ? '' : errors[field];
     }
 
-    if (!patterns[field].test(value.trim())) {
-        return errors[field];
+    if (!patterns[field] || !patterns[field].test(value.trim())) {
+        return errors[field] || '';
     }
 
     if (field === 'price' && Number(value) <= 0) {
@@ -29,12 +33,12 @@ export function validateField(field, value) {
 }
 
 export function validatePlant(plant) {
-    const errors = {
+    return {
         name: validateField('name', plant.name),
-        price: validateField('price', plant.price),
-        quantity: validateField('quantity', plant.quantity),
-        image: validateField('image', plant.image)
+        category: validateField('category', plant.category),
+        exposure: validateField('exposure', plant.exposition),
+        quantity: validateField('quantity', String(plant.quantity)),
+        price: validateField('price', String(plant.price)),
+        image: validateField('image', plant.image || '')
     };
-
-    return errors;
 }
