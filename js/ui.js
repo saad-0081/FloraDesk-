@@ -1,55 +1,63 @@
 export function displayPlants(plants) {
     const container = document.querySelector('#plants-list');
+    const template = document.querySelector('#plant-card-template');
+
     container.textContent = '';
 
     plants.forEach(plant => {
-        const card = document.createElement('article');
-        card.className = 'bg-white rounded-xl p-4 shadow-sm border border-gray-100';
+        const card = template.content.cloneNode(true);
+
+        card.querySelector('[data-field="name"]').textContent = plant.name;
+        card.querySelector('[data-field="scientific"]').textContent = plant.scientificName || '';
+        card.querySelector('[data-field="category"]').textContent = plant.category || '';
+        card.querySelector('[data-field="quantity"]').textContent = `Quantité : ${plant.quantity}`;
+        card.querySelector('[data-field="price"]').textContent = `${plant.price} DH`;
+
+        const image = card.querySelector('[data-field="photo"]');
+        const imageWrap = card.querySelector('[data-field="image-wrap"]');
 
         if (plant.image) {
-            const image = document.createElement('img');
             image.src = plant.image;
             image.alt = plant.name;
-            image.className = 'w-full h-48 object-cover rounded-lg';
-            card.append(image);
+        } else {
+            imageWrap.remove();
         }
-
-        const name = document.createElement('h3');
-        name.textContent = plant.name;
-        name.className = 'font-semibold text-lg mt-3';
-
-        const category = document.createElement('p');
-        category.textContent = plant.category || 'Nouvelle plante';
-        category.className = 'text-sm text-gray-500';
-
-        const quantity = document.createElement('p');
-        quantity.textContent = `Quantité : ${plant.quantity}`;
-        quantity.className = 'mt-2 text-sm';
-
-        const price = document.createElement('p');
-        price.textContent = `${plant.price} DH`;
-        price.className = 'font-bold text-green-700 mt-2';
-
-        card.append(name, category, quantity, price);
 
         if (Number(plant.quantity) <= 5) {
-            const badge = document.createElement('span');
-            badge.textContent = 'Stock critique';
-            badge.className = 'inline-block mt-2 px-3 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full';
-            card.append(badge);
+            card.querySelector('[data-field="badge"]').textContent = 'Stock critique';
+            card.querySelector('[data-field="badge"]').className = 'bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm';
+        } else {
+            card.querySelector('[data-field="badge"]').remove();
         }
 
-        const editButton = document.createElement('button');
-        editButton.textContent = 'Modifier';
-        editButton.className = 'mt-3 px-4 py-2 bg-green-100 text-green-700 rounded-lg';
-        editButton.dataset.id = plant.id;
+        card.querySelector('[data-action="edit"]').dataset.id = plant.id;
+        card.querySelector('[data-action="delete"]').dataset.deleteId = plant.id;
 
-        const deleteButton = document.createElement('button');
-        deleteButton.textContent = 'Supprimer';
-        deleteButton.className = 'mt-3 ml-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg';
-        deleteButton.dataset.deleteId = plant.id;
-
-        card.append(editButton, deleteButton);
         container.append(card);
     });
+
+    document.querySelector('#empty-state').classList.toggle('hidden', plants.length > 0);
+}
+
+export function displayPagination(totalPlants, currentPage, onPageChange) {
+    const container = document.querySelector('#pagination');
+    const plantsPerPage = 20;
+    const totalPages = Math.ceil(totalPlants / plantsPerPage);
+
+    container.textContent = '';
+
+    if (totalPages <= 1) return;
+
+    for (let page = 1; page <= totalPages; page++) {
+        const button = document.createElement('button');
+
+        button.textContent = page;
+        button.className = page === currentPage ?
+            'bg-green-700 text-white px-4 py-2 rounded-lg' :
+            'bg-gray-200 px-4 py-2 rounded-lg';
+
+        button.addEventListener('click', () => onPageChange(page));
+
+        container.append(button);
+    }
 }
