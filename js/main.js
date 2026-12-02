@@ -177,21 +177,26 @@ document.querySelector('#weather-form').addEventListener('submit', async event =
             coordinates.longitude
         );
 
+
         let advice = 'Arrosage normal selon l’humidité du sol.';
 
         if (weather.precipitation >= 5) {
-            advice = 'Pas besoin d’arroser, des précipitations sont prévues actuellement.';
+            advice = 'Évitez l’arrosage : les précipitations sont suffisantes.';
+        } else if (weather.wind_speed_10m >= 20) {
+            advice = 'Évitez les heures venteuses et arrosez tôt le matin.';
         } else if (weather.temperature_2m >= 30) {
-            advice = 'Arrosage conseillé, de préférence tôt le matin.';
+            advice = 'Arrosage conseillé tôt le matin ou en soirée.';
+        } else if (weather.temperature_2m <= 5) {
+            advice = 'Limitez l’arrosage et surveillez l’humidité du sol.';
         }
 
         result.textContent =
             `${coordinates.name}, ${coordinates.country}
-            Température : ${weather.temperature_2m} °C
-            Vent : ${weather.wind_speed_10m} km/h
-            Précipitations : ${weather.precipitation} mm
-            Conseil : ${advice}`;
+             Température : ${weather.temperature_2m} °C
+             Vent : ${weather.wind_speed_10m} km/h
+             Précipitations : ${weather.precipitation} mm
 
+            Conseil : ${advice}`;
     } catch (err) {
         error.textContent = err.message;
     }
