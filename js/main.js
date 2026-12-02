@@ -1,4 +1,4 @@
-import { getPlants, getCityCoordinates } from './api.js';
+import { getPlants, getCityCoordinates, getWeather } from './api.js';
 import { store } from './store.js';
 import { displayPlants, displayPagination } from './ui.js';
 import { validateField, validatePlant } from './validation.js';
@@ -154,6 +154,7 @@ document.querySelector('#plants-list').addEventListener('click', event => {
     });
 });
 
+
 document.querySelector('#weather-form').addEventListener('submit', async event => {
     event.preventDefault();
 
@@ -170,13 +171,32 @@ document.querySelector('#weather-form').addEventListener('submit', async event =
     }
 
     try {
-        const data = await getCityCoordinates(city);
+        const coordinates = await getCityCoordinates(city);
+        const weather = await getWeather(
+            coordinates.latitude,
+            coordinates.longitude
+        );
+
+        let advice = 'Arrosage normal selon l’humidité du sol.';
+
+        if (weather.precipitation >= 5) {
+            advice = 'Pas besoin d’arroser, des précipitations sont prévues actuellement.';
+        } else if (weather.temperature_2m >= 30) {
+            advice = 'Arrosage conseillé, de préférence tôt le matin.';
+        }
+
         result.textContent =
-            `${data.name}, ${data.country} - Latitude : ${data.latitude}, Longitude : ${data.longitude}`;
+            `${coordinates.name}, ${coordinates.country}
+            Température : ${weather.temperature_2m} °C
+            Vent : ${weather.wind_speed_10m} km/h
+            Précipitations : ${weather.precipitation} mm
+            Conseil : ${advice}`;
+
     } catch (err) {
         error.textContent = err.message;
     }
 });
+
 
 async function initialiser() {
     try {
