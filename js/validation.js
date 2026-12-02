@@ -1,18 +1,18 @@
 const patterns = {
-    name: /^[\p{L}\p{M}\s'-]{4,}$/u,
+    name: /^.{2,}$/,
     price: /^\d+(\.\d+)?$/,
-    quantity: /^[1-9]\d*$/,
+    quantity: /^\d+$/,
     image: /^https?:\/\/[^\s/$.?#].[^\s]*$/i
 };
 
 export function validateField(field, value) {
     const errors = {
-        name: 'Le nom doit contenir au moins 4 caractères.',
+        name: 'Le nom est obligatoire (2 caractères minimum).',
         category: 'Veuillez choisir une catégorie.',
         exposure: 'Veuillez choisir une exposition.',
-        price: 'Le prix doit être supérieur à 0.',
-        quantity: 'La quantité doit être un nombre positif.',
-        image: 'Veuillez saisir une URL valide.'
+        price: 'Le prix doit être un nombre supérieur à 0.',
+        quantity: 'La quantité doit être un nombre entier (0 ou plus).',
+        image: 'Veuillez saisir une URL valide (http:// ou https://).'
     };
 
     if (field === 'image' && !value.trim()) return '';

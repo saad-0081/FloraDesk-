@@ -1,4 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap");
 @import "tailwindcss";
+@theme {
+    --font-sans: "Inter", sans-serif;
+    --font-display: "Fraunces", serif;
+    --color-forest: #1f4d3a;
+    --color-forest-dark: #173c2d;
+    --color-canvas: #f2f5ef;
+}
+
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-canvas);
 }
