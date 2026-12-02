@@ -1,3 +1,10 @@
+const placeholderColors = {
+    'Aromatique': 'bg-emerald-100',
+    'Intérieur': 'bg-lime-100',
+    'Succulente': 'bg-teal-100',
+    'Arbre fruitier': 'bg-amber-100'
+};
+
 export function displayPlants(plants) {
     const container = document.querySelector('#plants-list');
     const template = document.querySelector('#plant-card-template');
@@ -6,32 +13,43 @@ export function displayPlants(plants) {
 
     plants.forEach(plant => {
         const card = template.content.cloneNode(true);
+        const isCritical = Number(plant.quantity) <= 5;
 
         card.querySelector('[data-field="name"]').textContent = plant.name;
         card.querySelector('[data-field="scientific"]').textContent = plant.scientificName || '';
         card.querySelector('[data-field="category"]').textContent = plant.category || '';
-        card.querySelector('[data-field="quantity"]').textContent = `Quantité : ${plant.quantity}`;
         card.querySelector('[data-field="price"]').textContent = `${plant.price} DH`;
 
+        const quantity = card.querySelector('[data-field="quantity"]');
+        quantity.textContent = `Stock : ${plant.quantity}`;
+        quantity.classList.add(isCritical ? 'text-red-700' : 'text-gray-600');
+
         const image = card.querySelector('[data-field="photo"]');
-        const imageWrap = card.querySelector('[data-field="image-wrap"]');
+        const placeholder = card.querySelector('[data-field="placeholder"]');
 
         if (plant.image) {
             image.src = plant.image;
             image.alt = plant.name;
+            placeholder.remove();
         } else {
-            imageWrap.remove();
+            image.remove();
+            placeholder.classList.add(placeholderColors[plant.category] || 'bg-green-100');
         }
 
-        if (Number(plant.quantity) <= 5) {
-            card.querySelector('[data-field="badge"]').textContent = 'Stock critique';
-            card.querySelector('[data-field="badge"]').className = 'bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm';
+        const badge = card.querySelector('[data-field="badge"]');
+        if (isCritical) {
+            badge.textContent = 'Stock critique';
         } else {
-            card.querySelector('[data-field="badge"]').remove();
+            badge.remove();
         }
 
-        card.querySelector('[data-action="edit"]').dataset.id = plant.id;
-        card.querySelector('[data-action="delete"]').dataset.deleteId = plant.id;
+        const edit = card.querySelector('[data-action="edit"]');
+        edit.dataset.id = plant.id;
+        edit.setAttribute('aria-label', `Modifier ${plant.name}`);
+
+        const remove = card.querySelector('[data-action="delete"]');
+        remove.dataset.deleteId = plant.id;
+        remove.setAttribute('aria-label', `Supprimer ${plant.name}`);
 
         container.append(card);
     });
@@ -52,9 +70,11 @@ export function displayPagination(totalPlants, currentPage, onPageChange) {
         const button = document.createElement('button');
 
         button.textContent = page;
+        button.setAttribute('aria-label', `Page ${page}`);
+        if (page === currentPage) button.setAttribute('aria-current', 'page');
         button.className = page === currentPage ?
-            'bg-green-700 text-white px-4 py-2 rounded-lg' :
-            'bg-gray-200 px-4 py-2 rounded-lg';
+            'bg-forest text-white px-4 py-2 rounded-lg text-sm' :
+            'bg-white border border-line px-4 py-2 rounded-lg text-sm hover:bg-leaf';
 
         button.addEventListener('click', () => onPageChange(page));
 
