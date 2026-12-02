@@ -6,6 +6,23 @@ export async function getPlants() {
     }
 
     const data = await response.json();
-
     return data.plants;
+}
+
+export async function getCityCoordinates(city) {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=fr&format=json`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error('Erreur de géocodage');
+    }
+
+    const data = await response.json();
+
+    if (!data.results || data.results.length === 0) {
+        throw new Error('Ville introuvable');
+    }
+
+    return data.results[0];
 }
