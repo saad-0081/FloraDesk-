@@ -253,6 +253,7 @@ function afficherErreurMeteo(message) {
 async function chargerMeteo(city, button = null) {
     const result = document.querySelector('#weather-result');
     const error = document.querySelector('#weather-error');
+
     error.textContent = '';
 
     if (!city) {
@@ -263,15 +264,22 @@ async function chargerMeteo(city, button = null) {
 
     derniereVille = city;
     if (button) button.disabled = true;
-    result.textContent = 'Chargement de la météo…';
+
+    result.textContent = 'Chargement de la météo...';
 
     try {
         const ville = await getCityCoordinates(city);
         const weather = await getWeather(ville.latitude, ville.longitude);
         afficherMeteo(ville, weather);
     } catch (err) {
-        let message = err.message;
-        if (err instanceof TypeError) message = 'Connexion impossible. Vérifiez votre réseau.';
+        let message = 'Erreur lors du chargement.';
+
+        if (err.message === 'Ville introuvable') {
+            message = 'Ville introuvable.';
+        } else if (!navigator.onLine || err instanceof TypeError) {
+            message = 'Hors ligne. Vérifiez votre connexion.';
+        }
+
         afficherErreurMeteo(message);
     } finally {
         if (button) button.disabled = false;
