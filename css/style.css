@@ -1,13 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
 @import "tailwindcss";
 @theme {
-    --font-sans: "Inter", sans-serif;
-    --font-display: "Fraunces", serif;
-    --color-forest: #1f4d3a;
-    --color-forest-dark: #173c2d;
-    --color-canvas: #f2f5ef;
-}
-
-body {
-    background-color: var(--color-canvas);
+    --font-sans: "DM Sans", sans-serif;
+    --font-display: "Playfair Display", serif;
+    --color-forest: #244436;
+    --color-forest-dark: #173126;
+    --color-canvas: #e8eee6;
+    --color-leaf: #dce8d9;
+    --color-mist: #f7f8f3;
+    --color-line: #d8e1d6;
 }
