@@ -1,5 +1,3 @@
-import { afficherBadgeStock } from './badge-stock.js';
-
 const placeholderColors = {
     'Aromatique': 'bg-emerald-100',
     'Intérieur': 'bg-lime-100',
@@ -38,10 +36,21 @@ export function displayPlants(plants) {
             placeholder.classList.add(placeholderColors[plant.category] || 'bg-green-100');
         }
 
-        afficherBadgeStock(card, plant.quantity);
+        const badge = card.querySelector('[data-field="badge"]');
+        if (isCritical) {
+            badge.textContent = 'Stock critique';
+        } else {
+            badge.remove();
+        }
 
-        card.querySelector('[data-action="edit"]').dataset.id = plant.id;
-        card.querySelector('[data-action="delete"]').dataset.deleteId = plant.id;
+        const edit = card.querySelector('[data-action="edit"]');
+        edit.dataset.id = plant.id;
+        edit.setAttribute('aria-label', `Modifier ${plant.name}`);
+
+        const remove = card.querySelector('[data-action="delete"]');
+        remove.dataset.deleteId = plant.id;
+        remove.setAttribute('aria-label', `Supprimer ${plant.name}`);
+
         container.append(card);
     });
 
@@ -50,20 +59,25 @@ export function displayPlants(plants) {
 
 export function displayPagination(totalPlants, currentPage, onPageChange) {
     const container = document.querySelector('#pagination');
-    const totalPages = Math.ceil(totalPlants / 10);
+    const plantsPerPage = 10;
+    const totalPages = Math.ceil(totalPlants / plantsPerPage);
+
     container.textContent = '';
 
     if (totalPages <= 1) return;
 
     for (let page = 1; page <= totalPages; page++) {
         const button = document.createElement('button');
+
         button.textContent = page;
         button.setAttribute('aria-label', `Page ${page}`);
         if (page === currentPage) button.setAttribute('aria-current', 'page');
-        button.className = page === currentPage
-            ? 'bg-forest text-white px-4 py-2 rounded-lg text-sm'
-            : 'bg-white border border-line px-4 py-2 rounded-lg text-sm hover:bg-leaf';
+        button.className = page === currentPage ?
+            'bg-forest text-white px-4 py-2 rounded-lg text-sm' :
+            'bg-white border border-line px-4 py-2 rounded-lg text-sm hover:bg-leaf';
+
         button.addEventListener('click', () => onPageChange(page));
+
         container.append(button);
     }
 }
