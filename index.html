@@ -98,8 +98,8 @@
                 <label for="plant-sort" class="sr-only">Trier les plantes</label>
                 <select id="plant-sort" class="rounded-lg border border-line bg-white px-3 py-2.5 text-xs font-medium">
                     <option value="">Trier : par défaut</option>
-                    <option value="name">Trier : nom A-Z</option>
-                    <option value="name-desc">Trier : nom Z-A</option>
+                    <option value="name">Trier : nom</option>
+                    <option value="name-desc">Trier : nom </option>
                     <option value="price">Trier : prix croissant</option>
                     <option value="price-desc">Trier : prix décroissant</option>
                     <option value="quantity">Trier : quantité</option>
@@ -169,7 +169,7 @@
                     <div id="plants-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" aria-live="polite"></div>
                     <div id="empty-state" class="hidden max-w-md mx-auto bg-white rounded-2xl border border-line p-6 text-center">
                         <h3 class="font-display font-bold text-forest">Aucun résultat</h3>
-                        <p id="empty-message" class="text-sm text-gray-500 mt-2">Aucune plante ne correspond.</p>
+                        <p id="empty-message" class="text-sm text-gray-500 mt-2"></p>
                         <button type="button" id="reset-filters" class="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-xs font-semibold hover:bg-leaf">
                             Réinitialiser
                         </button>
