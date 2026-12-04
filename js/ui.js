@@ -7,6 +7,12 @@ const placeholderColors = {
     'Plante ornementale': 'bg-green-100'
 };
 
+function optimizeImageUrl(url) {
+    if (!url.includes('images.unsplash.com')) return url;
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}w=600&q=65&fm=webp`;
+}
+
 export function displayPlants(plants) {
     const container = document.querySelector('#plants-list');
     const template = document.querySelector('#plant-card-template');
@@ -30,7 +36,7 @@ export function displayPlants(plants) {
         const placeholder = card.querySelector('[data-field="placeholder"]');
 
         if (plant.image) {
-            image.src = plant.image;
+            image.src = optimizeImageUrl(plant.image);
             image.alt = plant.name;
             placeholder.remove();
         } else {
