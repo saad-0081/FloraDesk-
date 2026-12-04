@@ -22,9 +22,9 @@
                 <a href="#meteo" class="hover:underline">Météo</a>
             </nav>
             <form id="weather-form" class="order-last w-full md:order-none md:w-auto flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs focus-within:outline-2 focus-within:outline-forest">
-                <label for="city" class="text-gray-500">Ville</label>
-                <input id="city" type="text" value="Agadir" placeholder="Entrez une ville" autocomplete="off"
-                    class="flex-1 md:w-24 bg-transparent font-medium focus-visible:outline-none">
+                <label for="city" class="text-gray-500">Ville marocaine</label>
+                <input id="city" type="text" value="Agadir" placeholder="Ex. Marrakech" autocomplete="off"
+                    class="flex-1 md:w-28 bg-transparent font-medium focus-visible:outline-none">
                 <button type="submit" class="sr-only">Rechercher la météo</button>
             </form>
             <button id="add-plant" type="button" class="bg-forest text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-forest-dark">
@@ -65,13 +65,41 @@
                     <p id="stock-value" class="font-display text-4xl font-bold text-forest">0 DH</p>
                     <p class="text-xs text-gray-400 mt-1">au prix unitaire</p>
                 </article>
-                <article id="meteo" class="sm:col-span-2 lg:col-span-1 bg-mist p-5 rounded-2xl">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <h3 id="weather-title" class="font-display font-bold text-forest">Météo</h3>
-                        <span class="text-xs text-gray-500">Aujourd’hui</span>
+                <article id="meteo" class="weather-panel sm:col-span-2 lg:col-span-1 p-5 rounded-2xl">
+                    <div class="weather-panel__header">
+                        <div>
+                            <span class="weather-eyebrow">Conditions locales</span>
+                            <h3 id="weather-title" class="weather-city">Météo à Agadir</h3>
+                        </div>
+                        <span class="weather-date">Aujourd’hui</span>
                     </div>
-                    <div id="weather-result" role="status" aria-live="polite" class="mt-3"></div>
-                    <p id="weather-error" role="alert" class="text-red-700 text-sm mt-2"></p>
+                    <div class="weather-current">
+                        <div id="weather-icon" class="weather-icon" aria-hidden="true">☀</div>
+                        <div>
+                            <p id="weather-description" class="weather-description">Chargement...</p>
+                            <p class="weather-temperature"><span id="weather-temperature">—</span><span class="weather-unit">°C</span></p>
+                        </div>
+                    </div>
+                    <div id="weather-result" class="weather-advice" role="status" aria-live="polite"></div>
+                    <div class="weather-metrics" aria-label="Détails météo">
+                        <div class="weather-metric">
+                            <span class="weather-metric__label">Indice UV</span>
+                            <strong id="weather-uv">—</strong>
+                        </div>
+                        <div class="weather-metric">
+                            <span class="weather-metric__label">Vent</span>
+                            <strong id="weather-wind">—</strong>
+                        </div>
+                        <div class="weather-metric">
+                            <span class="weather-metric__label">Humidité</span>
+                            <strong id="weather-humidity">—</strong>
+                        </div>
+                        <div class="weather-metric">
+                            <span class="weather-metric__label">Visibilité</span>
+                            <strong id="weather-visibility">—</strong>
+                        </div>
+                    </div>
+                    <p id="weather-error" class="weather-error" role="alert"></p>
                 </article>
             </div>
         </section>

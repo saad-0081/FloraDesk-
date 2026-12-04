@@ -134,28 +134,114 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
     afficherPlantes();
 });
 
-function conseilArrosage(m) {
-    if (m.precipitation >= 5) return 'Évitez l’arrosage.';
-    if (m.wind_speed_10m >= 20 || m.temperature_2m >= 30) return 'Arrosez tôt le matin.';
-    if (m.temperature_2m <= 5) return 'Limitez l’arrosage.';
-    return 'Arrosage normal selon l’humidité du sol.';
+const WEATHER_CODES = {
+    0: { label: "Ciel dégagé", icon: "☀️" },
+    1: { label: "Plutôt dégagé", icon: "🌤️" },
+    2: { label: "Partiellement nuageux", icon: "⛅" },
+    3: { label: "Couvert", icon: "☁️" },
+    45: { label: "Brouillard", icon: "🌫️" },
+    48: { label: "Brouillard givrant", icon: "🌫️" },
+    51: { label: "Bruine légère", icon: "🌦️" },
+    53: { label: "Bruine", icon: "🌦️" },
+    55: { label: "Bruine forte", icon: "🌦️" },
+    56: { label: "Bruine verglaçante", icon: "🌧️" },
+    57: { label: "Bruine verglaçante", icon: "🌧️" },
+    61: { label: "Pluie légère", icon: "🌧️" },
+    63: { label: "Pluie", icon: "🌧️" },
+    65: { label: "Pluie forte", icon: "🌧️" },
+    66: { label: "Pluie verglaçante", icon: "🌧️" },
+    67: { label: "Pluie verglaçante", icon: "🌧️" },
+    71: { label: "Neige légère", icon: "🌨️" },
+    73: { label: "Neige", icon: "🌨️" },
+    75: { label: "Neige forte", icon: "❄️" },
+    77: { label: "Grains de neige", icon: "🌨️" },
+    80: { label: "Averses légères", icon: "🌦️" },
+    81: { label: "Averses", icon: "🌧️" },
+    82: { label: "Averses violentes", icon: "⛈️" },
+    85: { label: "Averses de neige", icon: "🌨️" },
+    86: { label: "Fortes averses de neige", icon: "❄️" },
+    95: { label: "Orage", icon: "⛈️" },
+    96: { label: "Orage avec grêle", icon: "⛈️" },
+    99: { label: "Orage avec forte grêle", icon: "⛈️" }
+};
+
+function getWateringAdvice(code) {
+    const adviceGroups = [
+        {
+            codes: [0],
+            message: "Ciel dégagé : vérifiez l'humidité du sol avant d'arroser."
+        },
+        {
+            codes: [1, 2, 3, 45, 48],
+            message: "Vérifiez l'humidité du sol avant d'arroser."
+        },
+        {
+            codes: [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82],
+            message: "Il y a déjà de l'humidité : réduisez ou évitez l'arrosage."
+        },
+        {
+            codes: [71, 73, 75, 77, 85, 86, 95, 96, 99],
+            message: "Évitez l'arrosage et surveillez les plantes."
+        }
+    ];
+
+    let groupIndex = 0;
+    while (groupIndex < adviceGroups.length) {
+        let codeIndex = 0;
+        while (codeIndex < adviceGroups[groupIndex].codes.length) {
+            if (adviceGroups[groupIndex].codes[codeIndex] === code) {
+                return adviceGroups[groupIndex].message;
+            }
+            codeIndex += 1;
+        }
+        groupIndex += 1;
+    }
+
+    return "Vérifiez l'humidité du sol avant d'arroser.";
+}
+
+function displayWeather(weather, cityName) {
+    const info = WEATHER_CODES[weather.weather_code] || {
+        label: "Conditions inconnues",
+        icon: "🌡️"
+    };
+
+    document.querySelector("#weather-title").textContent = `Météo à ${cityName}`;
+    document.querySelector("#weather-icon").textContent = info.icon;
+    document.querySelector("#weather-description").textContent = info.label;
+    document.querySelector("#weather-temperature").textContent = Math.round(weather.temperature_2m);
+    document.querySelector("#weather-uv").textContent = weather.uv_index == null ? "—" : Math.round(weather.uv_index);
+    document.querySelector("#weather-wind").textContent = `${Math.round(weather.wind_speed_10m)} km/h`;
+    document.querySelector("#weather-humidity").textContent = weather.relative_humidity_2m == null
+        ? "—"
+        : `${Math.round(weather.relative_humidity_2m)}%`;
+    document.querySelector("#weather-visibility").textContent = weather.visibility == null
+        ? "—"
+        : `${Math.round(weather.visibility / 1000)} km`;
+    document.querySelector("#weather-result").textContent = getWateringAdvice(weather.weather_code);
 }
 
 async function chargerMeteo(ville) {
-    const resultat = document.querySelector('#weather-result');
-    const erreurMeteo = document.querySelector('#weather-error');
-    erreurMeteo.textContent = '';
-    derniereVille = ville;
-    if (!ville) { erreurMeteo.textContent = 'Veuillez saisir une ville.'; return; }
-    resultat.textContent = 'Chargement...';
+    const resultat = document.querySelector("#weather-result");
+    const erreurMeteo = document.querySelector("#weather-error");
+    erreurMeteo.textContent = "";
+
+    if (!ville) {
+        resultat.textContent = "";
+        erreurMeteo.textContent = "Veuillez saisir une ville marocaine.";
+        return;
+    }
+
+    resultat.textContent = "Chargement des données météo...";
     try {
         const coord = await getCityCoordinates(ville);
-        const m = await getWeather(coord.latitude, coord.longitude);
-        document.querySelector('#weather-title').textContent = `Météo à ${coord.name}`;
-        resultat.textContent = `${Math.round(m.temperature_2m)}°C | Vent : ${m.wind_speed_10m} km/h | Pluie : ${m.precipitation} mm | ${conseilArrosage(m)}`;
-    } catch (e) {
-        erreurMeteo.textContent = !navigator.onLine || e instanceof TypeError ? 'Hors ligne. Vérifiez votre connexion.' : 'Ville introuvable ou erreur météo.';
-        resultat.textContent = '';
+        const meteo = await getWeather(coord.latitude, coord.longitude);
+        displayWeather(meteo, coord.name);
+    } catch (error) {
+        resultat.textContent = "";
+        erreurMeteo.textContent = !navigator.onLine || error instanceof TypeError
+            ? "Problème de connexion. Vérifiez votre connexion internet."
+            : "Ville marocaine introuvable. Vérifiez le nom et réessayez.";
     }
 }
 
