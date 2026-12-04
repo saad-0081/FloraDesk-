@@ -95,11 +95,58 @@ Captures recommandées : une vue desktop en 1440 px, une vue tablette en 768 px 
 - GitHub Projects : `<URL_GITHUB_PROJECT>`
 - Démonstration en ligne : `<URL_DEMO>`
 
-Ces liens devront être remplacés par les URLs réelles avant la remise du projet.
+Les URLs de déploiement sont détaillées dans la section [Déploiement](#déploiement). Remplacez les placeholders par les liens réels avant la remise du projet.
 
-## API météo
+## Déploiement
 
-La météo utilise deux appels gratuits et ne nécessite aucune clé API :
+### GitHub Pages
+
+Le dépôt contient le workflow `.github/workflows/deploy-pages.yml`. Après avoir envoyé le projet sur GitHub :
+
+1. Ouvrir `Settings > Pages` dans le dépôt.
+2. Choisir `GitHub Actions` comme source de publication.
+3. Envoyer les changements sur la branche `main`, `master` ou `dev`.
+4. Attendre la fin de l’action `Deploy FloraDesk to GitHub Pages`.
+
+L’URL sera généralement :
+
+```text
+https://VOTRE_UTILISATEUR.github.io/NOM_DU_DEPOT/
+```
+
+### Netlify
+
+1. Ouvrir [Netlify](https://app.netlify.com/).
+2. Choisir `Add new site` puis `Import an existing project`.
+3. Connecter le dépôt GitHub.
+4. Utiliser les paramètres suivants :
+
+```text
+Build command : npm run build
+Publish directory : dist
+```
+
+### Vercel
+
+1. Ouvrir [Vercel](https://vercel.com/new).
+2. Importer le dépôt GitHub.
+3. Vercel détectera Vite automatiquement.
+4. Vérifier les paramètres suivants si nécessaire :
+
+```text
+Build command : npm run build
+Output directory : dist
+```
+
+### Liens à renseigner
+
+- GitHub Pages : `<URL_GITHUB_PAGES>`
+- Netlify : `<URL_NETLIFY>`
+- Vercel : `<URL_VERCEL>`
+
+Une seule URL publique suffit pour la remise finale. Les trois configurations sont documentées pour permettre le choix de la plateforme.
+
+
 
 - Recherche de ville : [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
 - Prévisions météo : [Open-Meteo Forecast API](https://open-meteo.com/en/docs)
