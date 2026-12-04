@@ -57,7 +57,7 @@ FloraDesk/
 Prérequis : Node.js et npm installés sur l’ordinateur.
 
 ```bash
-git clone <URL_DU_DEPOT_GITHUB>
+git clone https://github.com/saad-0081/FloraDesk-.git
 cd FloraDesk-
 npm install
 npm run dev
@@ -76,7 +76,7 @@ npm run build
 npm run preview
 ```
 
-Un serveur local est nécessaire, car l’application charge `data/plants.json` avec `fetch`.
+Un serveur local est nécessaire en développement, car l’application charge les données JSON avec `fetch`. En production, Vite publie la copie située dans `public/data/plants.json`.
 
 ## Captures d’écran
 
@@ -90,10 +90,10 @@ Captures recommandées : une vue desktop en 1440 px, une vue tablette en 768 px 
 
 ## Liens du projet
 
-- Dépôt GitHub : `<URL_DU_DEPOT_GITHUB>`
+- Dépôt GitHub : https://github.com/saad-0081/FloraDesk-
 - Tableau Jira : `<URL_JIRA>`
 - GitHub Projects : `<URL_GITHUB_PROJECT>`
-- Démonstration en ligne : `<URL_DEMO>`
+- Démonstration en ligne : https://saad-0081.github.io/FloraDesk-/
 
 Les URLs de déploiement sont détaillées dans la section [Déploiement](#déploiement). Remplacez les placeholders par les liens réels avant la remise du projet.
 
@@ -140,7 +140,7 @@ Output directory : dist
 
 ### Liens à renseigner
 
-- GitHub Pages : `<URL_GITHUB_PAGES>`
+- GitHub Pages : https://saad-0081.github.io/FloraDesk-/
 - Netlify : `<URL_NETLIFY>`
 - Vercel : `<URL_VERCEL>`
 
