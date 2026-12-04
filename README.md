@@ -48,7 +48,7 @@ FloraDesk/
 │   └── validation.js
 ├── index.html
 ├── package.json
-├── vite.config.ts
+├── vite.config.js
 └── README.md
 ```
 
