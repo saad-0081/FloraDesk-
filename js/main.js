@@ -9,6 +9,7 @@ const fields = ["name", "category", "exposure", "quantity", "price", "image"];
 
 let currentPage = 1;
 let editingId = null;
+let weatherRequestId = 0;
 
 const WEATHER_CODES = {
     0: { label: "Ciel dégagé", icon: "☀️" },
@@ -347,9 +348,15 @@ function displayWeather(weather, cityName) {
 }
 
 async function loadWeather(city) {
+    const requestId = ++weatherRequestId;
     const result = document.getElementById("weather-result");
     const error = document.getElementById("weather-error");
     error.textContent = "";
+    document.getElementById("weather-title").textContent = city ? `Météo à ${city}` : "Météo";
+    document.getElementById("weather-description").textContent = "";
+    document.getElementById("weather-temperature").textContent = "—";
+    document.getElementById("weather-wind").textContent = "—";
+    document.getElementById("weather-rain").textContent = "—";
 
     if (city === "") {
         result.textContent = "";
@@ -362,8 +369,10 @@ async function loadWeather(city) {
     try {
         const location = await getCityCoordinates(city);
         const weather = await getWeather(location.latitude, location.longitude);
+        if (requestId !== weatherRequestId) return;
         displayWeather(weather, location.name);
     } catch (requestError) {
+        if (requestId !== weatherRequestId) return;
         result.textContent = "";
         if (!navigator.onLine || requestError instanceof TypeError) {
             error.textContent = "Problème de connexion. Vérifiez votre connexion internet.";
