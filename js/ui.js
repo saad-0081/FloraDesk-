@@ -1,8 +1,10 @@
 const placeholderColors = {
     'Aromatique': 'bg-emerald-100',
     'Intérieur': 'bg-lime-100',
+    "Plante d'intérieur": 'bg-lime-100',
     'Succulente': 'bg-teal-100',
-    'Arbre fruitier': 'bg-amber-100'
+    'Arbre fruitier': 'bg-amber-100',
+    'Plante ornementale': 'bg-green-100'
 };
 
 export function displayPlants(plants) {

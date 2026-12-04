@@ -1,178 +1,401 @@
-import { getPlants, getCityCoordinates, getWeather } from './api.js';
-import { store } from './store.js';
-import { displayPlants, displayPagination } from './ui.js';
-import { validateField, validatePlant } from './validation.js';
+import { getPlants, getCityCoordinates, getWeather } from "./api.js";
+import { store } from "./store.js";
+import { displayPlants, displayPagination } from "./ui.js";
+import { validateField, validatePlant } from "./validation.js";
 
-const form = document.querySelector('#plant-form');
-const liste = document.querySelector('#plants-list');
-const titre = document.querySelector('#form-title');
-const champs = ['name', 'category', 'exposure', 'quantity', 'price', 'image'];
-const champsDOM = Object.fromEntries(champs.map(c => [c, document.querySelector(`#plant-${c}`)]));
-let page = 1,
-    idModification = null,
-    derniereVille = '';
+const form = document.getElementById("plant-form");
+const plantList = document.getElementById("plants-list");
+const fields = ["name", "category", "exposure", "quantity", "price", "image"];
 
-function afficherPlantes() {
-    let plantes = [...store.plants];
-    const recherche = document.querySelector('#plant-search').value.toLowerCase();
-    const categorie = document.querySelector('#category-filter').value;
-    const tri = document.querySelector('#plant-sort').value;
+let currentPage = 1;
+let editingId = null;
 
-    plantes = plantes.filter(p => p.name.toLowerCase().includes(recherche) || (p.scientificName || '').toLowerCase().includes(recherche));
-    if (categorie) plantes = plantes.filter(p => p.category === categorie);
+const WEATHER_CODES = {
+    0: { label: "Ciel dégagé", icon: "☀️" },
+    1: { label: "Plutôt dégagé", icon: "🌤️" },
+    2: { label: "Partiellement nuageux", icon: "⛅" },
+    3: { label: "Couvert", icon: "☁️" },
+    45: { label: "Brouillard", icon: "🌫️" },
+    48: { label: "Brouillard givrant", icon: "🌫️" },
+    51: { label: "Bruine légère", icon: "🌦️" },
+    53: { label: "Bruine", icon: "🌦️" },
+    55: { label: "Bruine forte", icon: "🌦️" },
+    56: { label: "Bruine verglaçante", icon: "🌧️" },
+    57: { label: "Bruine verglaçante", icon: "🌧️" },
+    61: { label: "Pluie légère", icon: "🌧️" },
+    63: { label: "Pluie", icon: "🌧️" },
+    65: { label: "Pluie forte", icon: "🌧️" },
+    66: { label: "Pluie verglaçante", icon: "🌧️" },
+    67: { label: "Pluie verglaçante", icon: "🌧️" },
+    71: { label: "Neige légère", icon: "🌨️" },
+    73: { label: "Neige", icon: "🌨️" },
+    75: { label: "Neige forte", icon: "❄️" },
+    77: { label: "Grains de neige", icon: "🌨️" },
+    80: { label: "Averses légères", icon: "🌦️" },
+    81: { label: "Averses", icon: "🌧️" },
+    82: { label: "Averses violentes", icon: "⛈️" },
+    85: { label: "Averses de neige", icon: "🌨️" },
+    86: { label: "Fortes averses de neige", icon: "❄️" },
+    95: { label: "Orage", icon: "⛈️" },
+    96: { label: "Orage avec grêle", icon: "⛈️" },
+    99: { label: "Orage avec forte grêle", icon: "⛈️" }
+};
 
-    const tris = {
-        name: (a, b) => a.name.localeCompare(b.name),
-        'name-desc': (a, b) => b.name.localeCompare(a.name),
-        price: (a, b) => a.price - b.price,
-        'price-desc': (a, b) => b.price - a.price,
-        quantity: (a, b) => a.quantity - b.quantity
+function getField(name) {
+    return document.getElementById(`plant-${name}`);
+}
+
+function showError(field, message) {
+    document.getElementById(`${field}-error`).textContent = message;
+    getField(field).setAttribute("aria-invalid", String(Boolean(message)));
+}
+
+function getFormData() {
+    return {
+        name: getField("name").value.trim(),
+        category: getField("category").value,
+        exposition: getField("exposure").value,
+        quantity: getField("quantity").value.trim(),
+        price: getField("price").value.trim(),
+        image: getField("image").value.trim()
     };
-    if (tris[tri]) plantes.sort(tris[tri]);
-
-    displayPlants(plantes.slice((page - 1) * 10, page * 10));
-    displayPagination(plantes.length, page, p => { page = p;
-        afficherPlantes(); });
-    document.querySelector('#empty-message').textContent = plantes.length ? '' : 'Aucune plante à afficher.';
-    document.querySelector('#total-plants').textContent = store.plants.length;
-    document.querySelector('#total-quantity').textContent = store.plants.reduce((s, p) => s + Number(p.quantity), 0);
-    document.querySelector('#critical-stock').textContent = store.plants.filter(p => p.quantity <= 5).length;
-    document.querySelector('#stock-value').textContent = store.plants.reduce((s, p) => s + p.quantity * p.price, 0).toLocaleString('fr-FR') + ' DH';
 }
 
-function erreur(champ, message) {
-    document.querySelector(`#${champ}-error`).textContent = message;
-    champsDOM[champ].setAttribute('aria-invalid', String(Boolean(message)));
-}
-
-function fermerFormulaire() {
+function closeForm() {
     form.reset();
-    idModification = null;
-    form.classList.add('hidden');
-    titre.textContent = 'Ajouter une plante';
-    form.querySelector('[type="submit"]').textContent = 'Enregistrer';
-    champs.forEach(c => erreur(c, ''));
+    editingId = null;
+    form.classList.add("hidden");
+    document.getElementById("form-title").textContent = "Ajouter une plante";
+    form.querySelector('[type="submit"]').textContent = "Enregistrer";
+    fields.forEach(function (field) {
+        showError(field, "");
+    });
 }
 
-function ouvrirFormulaire() {
-    form.classList.remove('hidden');
-    form.scrollIntoView({ behavior: 'smooth' });
+function openForm() {
+    form.classList.remove("hidden");
+    form.scrollIntoView({ behavior: "smooth" });
 }
 
-form.addEventListener('submit', e => {
-    e.preventDefault();
-    const plante = {};
-    champs.forEach(c => plante[c] = champsDOM[c].value.trim());
-    const erreurs = validatePlant(plante);
-    Object.entries(erreurs).forEach(([c, m]) => erreur(c, m));
-    const premier = champs.find(c => erreurs[c]);
-    if (premier) return champsDOM[premier].focus();
+function matchesCategory(plant, selectedCategory) {
+    if (selectedCategory === "") return true;
+    if (selectedCategory === "Intérieur") {
+        return plant.category === "Intérieur" || plant.category === "Plante d'intérieur";
+    }
+    return plant.category === selectedCategory;
+}
 
-    plante.quantity = Number(plante.quantity);
-    plante.price = Number(plante.price);
-    if (idModification !== null) {
-        const index = store.plants.findIndex(p => p.id === idModification);
-        if (index !== -1) store.plants[index] = {...store.plants[index], ...plante };
+function getVisiblePlants() {
+    const search = document.getElementById("plant-search").value.trim().toLowerCase();
+    const category = document.getElementById("category-filter").value;
+    const sort = document.getElementById("plant-sort").value;
+    let visiblePlants = store.plants.filter(function (plant) {
+        const name = (plant.name || "").toLowerCase();
+        const scientificName = (plant.scientificName || "").toLowerCase();
+        const matchesSearch = name.includes(search) || scientificName.includes(search);
+        return matchesSearch && matchesCategory(plant, category);
+    });
+
+    switch (sort) {
+        case "name":
+            visiblePlants.sort(function (a, b) {
+                return (a.name || "").localeCompare(b.name || "", "fr");
+            });
+            break;
+        case "name-desc":
+            visiblePlants.sort(function (a, b) {
+                return (b.name || "").localeCompare(a.name || "", "fr");
+            });
+            break;
+        case "price":
+            visiblePlants.sort(function (a, b) {
+                return a.price - b.price;
+            });
+            break;
+        case "price-desc":
+            visiblePlants.sort(function (a, b) {
+                return b.price - a.price;
+            });
+            break;
+        case "quantity":
+            visiblePlants.sort(function (a, b) {
+                return a.quantity - b.quantity;
+            });
+            break;
+    }
+
+    return visiblePlants;
+}
+
+function updateDashboard() {
+    let totalQuantity = 0;
+    let totalValue = 0;
+    let criticalStock = 0;
+
+    store.plants.forEach(function (plant) {
+        const quantity = Number(plant.quantity) || 0;
+        const price = Number(plant.price) || 0;
+        totalQuantity += quantity;
+        totalValue += quantity * price;
+        if (quantity <= 5) criticalStock += 1;
+    });
+
+    document.getElementById("total-plants").textContent = store.plants.length;
+    document.getElementById("total-quantity").textContent = totalQuantity;
+    document.getElementById("critical-stock").textContent = criticalStock;
+    document.getElementById("stock-value").textContent = `${totalValue.toLocaleString("fr-FR")} DH`;
+}
+
+function renderPlants() {
+    const visiblePlants = getVisiblePlants();
+    const totalPages = Math.max(1, Math.ceil(visiblePlants.length / 10));
+    currentPage = Math.min(currentPage, totalPages);
+
+    const firstPlant = (currentPage - 1) * 10;
+    const plantsOnPage = visiblePlants.slice(firstPlant, firstPlant + 10);
+    displayPlants(plantsOnPage);
+    displayPagination(visiblePlants.length, currentPage, function (page) {
+        currentPage = page;
+        renderPlants();
+    });
+
+    document.getElementById("empty-message").textContent = visiblePlants.length
+        ? ""
+        : "Aucune plante à afficher.";
+    document.getElementById("reset-filters").classList.remove("hidden");
+    updateDashboard();
+}
+
+function savePlant(event) {
+    event.preventDefault();
+
+    const plant = getFormData();
+    const errors = validatePlant(plant);
+    fields.forEach(function (field) {
+        showError(field, errors[field] || "");
+    });
+
+    const firstError = fields.find(function (field) {
+        return errors[field];
+    });
+    if (firstError) {
+        getField(firstError).focus();
+        return;
+    }
+
+    plant.quantity = Number(plant.quantity);
+    plant.price = Number(plant.price);
+
+    if (editingId !== null) {
+        const index = store.plants.findIndex(function (item) {
+            return item.id === editingId;
+        });
+        if (index !== -1) {
+            store.plants[index] = { ...store.plants[index], ...plant };
+        }
     } else {
-        plante.id = `plt-${Date.now()}`;
-        store.plants.unshift(plante);
+        store.plants.unshift({ ...plant, id: `plt-${Date.now()}` });
     }
-    fermerFormulaire();
-    page = 1;
-    afficherPlantes();
+
+    closeForm();
+    currentPage = 1;
+    renderPlants();
+}
+
+function editPlant(id) {
+    const plant = store.plants.find(function (item) {
+        return String(item.id) === id;
+    });
+    if (!plant) return;
+
+    editingId = plant.id;
+    getField("name").value = plant.name || "";
+    getField("category").value = plant.category === "Plante d'intérieur"
+        ? "Intérieur"
+        : plant.category || "";
+    getField("exposure").value = plant.exposition || plant.exposure || "";
+    getField("quantity").value = plant.quantity ?? "";
+    getField("price").value = plant.price ?? "";
+    getField("image").value = plant.image || "";
+    document.getElementById("form-title").textContent = "Modifier la plante";
+    form.querySelector('[type="submit"]').textContent = "Mettre à jour";
+    openForm();
+}
+
+function deletePlant(id) {
+    if (!confirm("Voulez-vous supprimer cette plante ?")) return;
+    store.plants = store.plants.filter(function (plant) {
+        return String(plant.id) !== id;
+    });
+    currentPage = 1;
+    renderPlants();
+}
+
+form.addEventListener("submit", savePlant);
+
+fields.forEach(function (field) {
+    getField(field).addEventListener("input", function () {
+        showError(field, validateField(field, getField(field).value));
+    });
 });
 
-champs.forEach(c => champsDOM[c].addEventListener('input', () => erreur(c, validateField(c, champsDOM[c].value))));
+document.getElementById("add-plant").addEventListener("click", function () {
+    closeForm();
+    openForm();
+});
 
-document.querySelector('#add-plant').addEventListener('click', () => { fermerFormulaire();
-    ouvrirFormulaire(); });
-document.querySelector('#cancel-plant').addEventListener('click', fermerFormulaire);
+document.getElementById("cancel-plant").addEventListener("click", closeForm);
 
-liste.addEventListener('click', e => {
-    const bouton = e.target.closest('[data-action]');
-    if (!bouton) return;
-    const id = bouton.dataset.id || bouton.dataset.deleteId;
-    if (bouton.dataset.action === 'delete') {
-        if (!confirm('Voulez-vous supprimer cette plante ?')) return;
-        store.plants = store.plants.filter(p => String(p.id) !== id);
+plantList.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id || button.dataset.deleteId;
+    if (button.dataset.action === "delete") {
+        deletePlant(id);
     } else {
-        const p = store.plants.find(p => String(p.id) === id);
-        if (!p) return;
-        idModification = p.id;
-        champsDOM.name.value = p.name;
-        champsDOM.category.value = p.category;
-        champsDOM.exposure.value = p.exposition || p.exposure;
-        champsDOM.quantity.value = p.quantity;
-        champsDOM.price.value = p.price;
-        champsDOM.image.value = p.image || '';
-        titre.textContent = 'Modifier la plante';
-        form.querySelector('[type="submit"]').textContent = 'Mettre à jour';
-        ouvrirFormulaire();
+        editPlant(id);
     }
-    page = 1;
-    afficherPlantes();
 });
 
-['plant-search', 'category-filter', 'plant-sort'].forEach(id => {
-    document.querySelector(`#${id}`).addEventListener('input', () => { page = 1;
-        afficherPlantes(); });
+document.getElementById("plant-search").addEventListener("input", function () {
+    currentPage = 1;
+    renderPlants();
 });
 
-document.querySelector('#category-pills').addEventListener('click', e => {
-    const bouton = e.target.closest('[data-category]');
-    if (!bouton) return;
-    document.querySelector('#category-filter').value = bouton.dataset.category;
-    document.querySelectorAll('#category-pills [data-category]').forEach(b => b.setAttribute('aria-pressed', String(b === bouton)));
-    page = 1;
-    afficherPlantes();
+document.getElementById("category-filter").addEventListener("change", function () {
+    currentPage = 1;
+    renderPlants();
 });
 
-document.querySelector('#reset-filters').addEventListener('click', () => {
-    ['plant-search', 'category-filter', 'plant-sort'].forEach(id => document.querySelector(`#${id}`).value = '');
-    document.querySelectorAll('#category-pills [data-category]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    page = 1;
-    afficherPlantes();
+document.getElementById("plant-sort").addEventListener("change", function () {
+    currentPage = 1;
+    renderPlants();
 });
 
-function conseilArrosage(m) {
-    if (m.precipitation >= 5) return 'Évitez l’arrosage.';
-    if (m.wind_speed_10m >= 20 || m.temperature_2m >= 30) return 'Arrosez tôt le matin.';
-    if (m.temperature_2m <= 5) return 'Limitez l’arrosage.';
-    return 'Arrosage normal selon l’humidité du sol.';
+document.getElementById("category-pills").addEventListener("click", function (event) {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+
+    document.getElementById("category-filter").value = button.dataset.category;
+    document.querySelectorAll("#category-pills [data-category]").forEach(function (item) {
+        item.setAttribute("aria-pressed", String(item === button));
+    });
+    currentPage = 1;
+    renderPlants();
+});
+
+document.getElementById("reset-filters").addEventListener("click", function () {
+    document.getElementById("plant-search").value = "";
+    document.getElementById("category-filter").value = "";
+    document.getElementById("plant-sort").value = "";
+    document.querySelectorAll("#category-pills [data-category]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.category === ""));
+    });
+    currentPage = 1;
+    renderPlants();
+});
+
+function getWateringAdvice(code) {
+    const adviceGroups = [
+        {
+            codes: [0],
+            message: "Ciel dégagé : vérifiez l'humidité du sol avant d'arroser."
+        },
+        {
+            codes: [1, 2, 3, 45, 48],
+            message: "Vérifiez l'humidité du sol avant d'arroser."
+        },
+        {
+            codes: [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82],
+            message: "Il y a déjà de l'humidité : réduisez ou évitez l'arrosage."
+        },
+        {
+            codes: [71, 73, 75, 77, 85, 86, 95, 96, 99],
+            message: "Évitez l'arrosage et surveillez les plantes."
+        }
+    ];
+
+    let groupIndex = 0;
+    while (groupIndex < adviceGroups.length) {
+        let codeIndex = 0;
+        while (codeIndex < adviceGroups[groupIndex].codes.length) {
+            if (adviceGroups[groupIndex].codes[codeIndex] === code) {
+                return adviceGroups[groupIndex].message;
+            }
+            codeIndex += 1;
+        }
+        groupIndex += 1;
+    }
+
+    return "Vérifiez l'humidité du sol avant d'arroser.";
 }
 
-async function chargerMeteo(ville) {
-    const resultat = document.querySelector('#weather-result');
-    const erreurMeteo = document.querySelector('#weather-error');
-    erreurMeteo.textContent = '';
-    derniereVille = ville;
-    if (!ville) { erreurMeteo.textContent = 'Veuillez saisir une ville.'; return; }
-    resultat.textContent = 'Chargement...';
+function displayWeather(weather, cityName) {
+    const info = WEATHER_CODES[weather.weather_code] || {
+        label: "Conditions inconnues",
+        icon: ""
+    };
+
+    document.getElementById("weather-title").textContent = `Météo à ${cityName}`;
+    document.getElementById("weather-icon").textContent = info.icon;
+    document.getElementById("weather-description").textContent = info.label;
+    document.getElementById("weather-temperature").textContent = Math.round(weather.temperature_2m);
+    document.getElementById("weather-uv").textContent = weather.uv_index == null ? "—" : Math.round(weather.uv_index);
+    document.getElementById("weather-wind").textContent = `${Math.round(weather.wind_speed_10m)} km/h`;
+    document.getElementById("weather-humidity").textContent = weather.relative_humidity_2m == null
+        ? "—"
+        : `${Math.round(weather.relative_humidity_2m)}%`;
+    document.getElementById("weather-visibility").textContent = weather.visibility == null
+        ? "—"
+        : `${Math.round(weather.visibility / 1000)} km`;
+    document.getElementById("weather-result").textContent = getWateringAdvice(weather.weather_code);
+}
+
+async function loadWeather(city) {
+    const result = document.getElementById("weather-result");
+    const error = document.getElementById("weather-error");
+    error.textContent = "";
+
+    if (city === "") {
+        result.textContent = "";
+        error.textContent = "Veuillez saisir une ville marocaine.";
+        return;
+    }
+
+    result.textContent = "Chargement des données météo...";
+
     try {
-        const coord = await getCityCoordinates(ville);
-        const m = await getWeather(coord.latitude, coord.longitude);
-        document.querySelector('#weather-title').textContent = `Météo à ${coord.name}`;
-        resultat.textContent = `${Math.round(m.temperature_2m)}°C | Vent : ${m.wind_speed_10m} km/h | Pluie : ${m.precipitation} mm | ${conseilArrosage(m)}`;
-    } catch (e) {
-        erreurMeteo.textContent = !navigator.onLine || e instanceof TypeError ? 'Hors ligne. Vérifiez votre connexion.' : 'Ville introuvable ou erreur météo.';
-        resultat.textContent = '';
+        const location = await getCityCoordinates(city);
+        const weather = await getWeather(location.latitude, location.longitude);
+        displayWeather(weather, location.name);
+    } catch (requestError) {
+        result.textContent = "";
+        if (!navigator.onLine || requestError instanceof TypeError) {
+            error.textContent = "Problème de connexion. Vérifiez votre connexion internet.";
+        } else {
+            error.textContent = "Ville marocaine introuvable. Vérifiez le nom et réessayez.";
+        }
     }
 }
 
-document.querySelector('#weather-form').addEventListener('submit', e => {
-    e.preventDefault();
-    chargerMeteo(document.querySelector('#city').value.trim());
+document.getElementById("weather-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    loadWeather(document.getElementById("city").value.trim());
 });
 
-async function initialiser() {
+async function loadApplication() {
     try {
-        liste.textContent = 'Chargement des plantes…';
+        plantList.textContent = "Chargement des plantes…";
         store.plants = await getPlants();
-        afficherPlantes();
-        chargerMeteo(document.querySelector('#city').value.trim());
+        renderPlants();
+        loadWeather(document.getElementById("city").value.trim());
     } catch {
-        liste.textContent = 'Erreur lors du chargement des plantes.';
+        plantList.textContent = "";
+        document.getElementById("empty-state").classList.remove("hidden");
+        document.getElementById("empty-message").textContent = "Impossible de charger les plantes.";
+        document.getElementById("reset-filters").classList.add("hidden");
     }
 }
 
-initialiser();
+loadApplication();
