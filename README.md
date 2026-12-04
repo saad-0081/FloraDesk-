@@ -22,7 +22,12 @@ npx serve .      # ou l'extension VS Code Live Server
 > Un serveur local est nécessaire pour `fetch('data/plants.json')`.
 
 ## Captures d'écran
+Ajoutez vos captures dans `docs/screenshots/` puis mettez à jour les liens ci-dessous.
+
+```md
 ![Desktop](docs/screenshots/desktop.png)
+![Mobile](docs/screenshots/mobile.png)
+```
 
 ## Organisation
 - Jira : <lien>

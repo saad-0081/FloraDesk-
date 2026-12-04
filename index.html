@@ -23,7 +23,7 @@
             </nav>
             <form id="weather-form" class="order-last w-full md:order-none md:w-auto flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs focus-within:outline-2 focus-within:outline-forest">
                 <label for="city" class="text-gray-500">Ville marocaine</label>
-                <input id="city" type="text" value="Agadir" placeholder="Ex. Marrakech" autocomplete="off"
+                <input id="city" type="text" value="" placeholder="Ex. Marrakech" autocomplete="off"
                     class="flex-1 md:w-28 bg-transparent font-medium focus-visible:outline-none">
                 <button type="submit" class="sr-only">Rechercher la météo</button>
             </form>
@@ -69,7 +69,7 @@
                     <div class="weather-panel__header">
                         <div>
                             <span class="weather-eyebrow">Conditions locales</span>
-                            <h3 id="weather-title" class="weather-city">Météo à Agadir</h3>
+                            <h3 id="weather-title" class="weather-city">Météo</h3>
                         </div>
                         <span class="weather-date">Aujourd’hui</span>
                     </div>
@@ -83,20 +83,12 @@
                     <div id="weather-result" class="weather-advice" role="status" aria-live="polite"></div>
                     <div class="weather-metrics" aria-label="Détails météo">
                         <div class="weather-metric">
-                            <span class="weather-metric__label">Indice UV</span>
-                            <strong id="weather-uv">—</strong>
-                        </div>
-                        <div class="weather-metric">
                             <span class="weather-metric__label">Vent</span>
                             <strong id="weather-wind">—</strong>
                         </div>
                         <div class="weather-metric">
-                            <span class="weather-metric__label">Humidité</span>
-                            <strong id="weather-humidity">—</strong>
-                        </div>
-                        <div class="weather-metric">
-                            <span class="weather-metric__label">Visibilité</span>
-                            <strong id="weather-visibility">—</strong>
+                            <span class="weather-metric__label">Pluie</span>
+                            <strong id="weather-rain">—</strong>
                         </div>
                     </div>
                     <p id="weather-error" class="weather-error" role="alert"></p>

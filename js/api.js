@@ -29,7 +29,7 @@ export async function getCityCoordinates(city) {
 }
 
 export async function getWeather(latitude, longitude) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code&hourly=uv_index,visibility&forecast_days=1&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m,precipitation,weather_code&timezone=auto`;
 
     const response = await fetch(url);
 
@@ -38,11 +38,5 @@ export async function getWeather(latitude, longitude) {
     }
 
     const data = await response.json();
-    const currentIndex = data.hourly?.time?.indexOf(data.current.time) ?? -1;
-
-    return {
-        ...data.current,
-        uv_index: currentIndex >= 0 ? data.hourly.uv_index[currentIndex] : null,
-        visibility: currentIndex >= 0 ? data.hourly.visibility[currentIndex] : null
-    };
+    return data.current;
 }

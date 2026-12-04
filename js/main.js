@@ -128,17 +128,15 @@ function getVisiblePlants() {
 }
 
 function updateDashboard() {
-    let totalQuantity = 0;
-    let totalValue = 0;
-    let criticalStock = 0;
-
-    store.plants.forEach(function (plant) {
-        const quantity = Number(plant.quantity) || 0;
-        const price = Number(plant.price) || 0;
-        totalQuantity += quantity;
-        totalValue += quantity * price;
-        if (quantity <= 5) criticalStock += 1;
-    });
+    const totalQuantity = store.plants.reduce(function (total, plant) {
+        return total + (Number(plant.quantity) || 0);
+    }, 0);
+    const totalValue = store.plants.reduce(function (total, plant) {
+        return total + (Number(plant.quantity) || 0) * (Number(plant.price) || 0);
+    }, 0);
+    const criticalStock = store.plants.filter(function (plant) {
+        return Number(plant.quantity) <= 5;
+    }).length;
 
     document.getElementById("total-plants").textContent = store.plants.length;
     document.getElementById("total-quantity").textContent = totalQuantity;
@@ -304,15 +302,15 @@ function getWateringAdvice(code) {
         },
         {
             codes: [1, 2, 3, 45, 48],
-            message: "Vérifiez l'humidité du sol avant d'arroser."
+            message: "Pas de pluie importante : vérifiez l'humidité du sol avant d'arroser."
         },
         {
             codes: [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82],
-            message: "Il y a déjà de l'humidité : réduisez ou évitez l'arrosage."
+            message: "Risque de pluie : réduisez l'arrosage extérieur."
         },
         {
             codes: [71, 73, 75, 77, 85, 86, 95, 96, 99],
-            message: "Évitez l'arrosage et surveillez les plantes."
+            message: "Risque de précipitations : évitez l'arrosage extérieur."
         }
     ];
 
@@ -328,7 +326,7 @@ function getWateringAdvice(code) {
         groupIndex += 1;
     }
 
-    return "Vérifiez l'humidité du sol avant d'arroser.";
+    return "Pas de pluie importante : vérifiez l'humidité du sol avant d'arroser.";
 }
 
 function displayWeather(weather, cityName) {
@@ -341,14 +339,10 @@ function displayWeather(weather, cityName) {
     document.getElementById("weather-icon").textContent = info.icon;
     document.getElementById("weather-description").textContent = info.label;
     document.getElementById("weather-temperature").textContent = Math.round(weather.temperature_2m);
-    document.getElementById("weather-uv").textContent = weather.uv_index == null ? "—" : Math.round(weather.uv_index);
     document.getElementById("weather-wind").textContent = `${Math.round(weather.wind_speed_10m)} km/h`;
-    document.getElementById("weather-humidity").textContent = weather.relative_humidity_2m == null
+    document.getElementById("weather-rain").textContent = weather.precipitation == null
         ? "—"
-        : `${Math.round(weather.relative_humidity_2m)}%`;
-    document.getElementById("weather-visibility").textContent = weather.visibility == null
-        ? "—"
-        : `${Math.round(weather.visibility / 1000)} km`;
+        : `${weather.precipitation} mm`;
     document.getElementById("weather-result").textContent = getWateringAdvice(weather.weather_code);
 }
 
@@ -389,7 +383,8 @@ async function loadApplication() {
         plantList.textContent = "Chargement des plantes…";
         store.plants = await getPlants();
         renderPlants();
-        loadWeather(document.getElementById("city").value.trim());
+        const city = document.getElementById("city").value.trim();
+        if (city) loadWeather(city);
     } catch {
         plantList.textContent = "";
         document.getElementById("empty-state").classList.remove("hidden");
